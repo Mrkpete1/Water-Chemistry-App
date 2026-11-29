@@ -19,9 +19,9 @@ maintenanceTasks=function(){
   return {...t,equipmentType:type,equipmentSnapshot:summary,description:[t.description,summary?'Linked equipment: '+summary:'',type&&profile.equipment[type]?.status==='absent'?'Equipment marked not installed. Review whether this task applies before recording work.':''].filter(Boolean).join(' ')};
  });
 };
-function storeEquipmentProfile(profile){
+async function storeEquipmentProfile(profile){
  const next=[...equipmentProfiles.filter(p=>p.poolId!==profile.poolId),profile];
- persist(EQUIPMENT_KEY,next);equipmentProfiles=next;
+ if(!await persistCare(EQUIPMENT_KEY,next,equipmentProfiles))return false;equipmentProfiles=next;return true;
 }
 const equipmentSection=document.createElement('section');equipmentSection.id='equipmentProfile';equipmentSection.className='hidden';
 document.querySelector('main').appendChild(equipmentSection);
@@ -32,7 +32,7 @@ function renderEquipmentProfile(){
  const pool=cur();
  if(!pool){equipmentSection.innerHTML='<div class="card"><h2>Customer Equipment Profile</h2><p>Select a pool on Home first.</p><button onclick="show(\'home\')">Home</button></div>';return}
  const profile=equipmentProfile();
- equipmentSection.innerHTML='<div class="card"><h2>Customer Equipment Profile</h2><p>'+esc(pool.n)+' — '+f(pool.g)+' GAL</p><p>Equipment details stay with this pool in this browser. Save changes before leaving this screen. Back up profiles regularly; customer setup links do not include these details.</p></div><form id="equipmentForm"><div class="card">'+EQUIPMENT_TYPES.map(type=>{
+ equipmentSection.innerHTML='<div class="card"><h2>Customer Equipment Profile</h2><p>'+esc(pool.n)+' — '+f(pool.g)+' GAL</p><p>'+careStorageDescription()+' Save changes before leaving this screen. Back up profiles regularly; customer setup links do not include these details.</p></div><form id="equipmentForm"><div class="card">'+EQUIPMENT_TYPES.map(type=>{
   const e=profile.equipment[type]||{};
   return '<details open><summary>'+equipmentTitle(type)+'</summary><label for="eq-'+type+'-status">Installation status</label><select id="eq-'+type+'-status">'+[['unknown','Not recorded'],['installed','Installed'],['absent','Not installed']].map(([v,n])=>'<option value="'+v+'" '+((e.status||'unknown')===v?'selected':'')+'>'+n+'</option>').join('')+'</select>'+[['brand','Manufacturer / brand',120],['model','Model number',120],['serial','Serial number',120],['notes','Equipment / service notes',1000]].map(([key,label,max])=>'<label for="eq-'+type+'-'+key+'">'+label+'</label><'+(key==='notes'?'textarea':'input')+' id="eq-'+type+'-'+key+'" maxlength="'+max+'" '+(key==='notes'?'>'+esc(e[key]||'')+'</textarea>':'value="'+esc(e[key]||'')+'">')).join('')+'</details>';
  }).join('')+'</div><div class="card"><h3>Maintenance task links</h3><p>Filter cleaning and feeder service have default links. Link other tasks as appropriate for the installed equipment. Links do not change service intervals, chemistry calculations, or model instructions. Marking equipment not installed keeps tasks and earlier records available.</p>'+baseEquipmentTasks().map((t,i)=>'<label for="eq-link-'+i+'">'+esc(t.name)+'</label><select id="eq-link-'+i+'" data-task="'+esc(t.id)+'">'+equipmentOptions(equipmentTaskType(t,profile))+'</select>').join('')+'<button type="submit">Save Equipment Profile</button><button type="button" class="secondary" onclick="renderEquipmentProfile()">Discard Unsaved Changes</button><p id="equipmentSaved" role="status"></p></div></form><div class="card"><h3>Equipment-specific maintenance tasks</h3><p>Use the installed equipment’s manual or your service provider’s schedule. No manufacturer interval is inferred from a model number. Saved tasks appear in the maintenance checklist.</p><div id="equipmentTaskList">'+profile.tasks.map((t,i)=>'<div class="entry"><b>'+esc(t.name)+'</b><p>'+esc(equipmentTitle(t.equipmentType))+' · Every '+t.days+' day(s)</p><p>'+esc(t.description)+'</p><button class="secondary" type="button" onclick="editEquipmentTask('+i+')">Edit Task</button><button class="secondary" type="button" onclick="removeEquipmentTask('+i+')">Delete Task</button></div>').join('')+'</div><form id="equipmentTaskForm"><input id="eqTaskId" type="hidden"><label for="eqTaskName">Task name</label><input id="eqTaskName" required maxlength="160"><label for="eqTaskType">Equipment</label><select id="eqTaskType" required>'+equipmentOptions('','Select equipment')+'</select><label for="eqTaskDays">Repeat every (days)</label><input id="eqTaskDays" type="number" required min="1" max="3650" step="1"><label for="eqTaskNote">Procedure / source of interval</label><textarea id="eqTaskNote" maxlength="1000"></textarea><button type="submit">Save Maintenance Task</button><button class="secondary" type="button" onclick="document.getElementById(\'equipmentTaskForm\').reset()">Cancel Task Edit</button></form></div><div class="card"><button class="secondary" id="exportEquipmentProfiles">Back Up All Equipment Profiles & Tasks</button><label for="restoreEquipmentProfiles">Restore equipment profiles & tasks</label><input id="restoreEquipmentProfiles" type="file" accept=".json"><p>Restore matches original pool IDs and replaces matching equipment profiles and tasks. Keep your original saved pools when moving browser data. Profiles for deleted pools are retained in backups.</p><button type="button" onclick="show(\'maintenanceTracker\')">Open Maintenance Checklist</button><button class="secondary" onclick="show(\'home\')">Back to Home</button></div>';
@@ -41,32 +41,32 @@ function renderEquipmentProfile(){
  $('exportEquipmentProfiles').onclick=()=>downloadJSON('equipment-profiles-backup.json',{version:1,profiles:equipmentProfiles});
  $('restoreEquipmentProfiles').onchange=restoreEquipmentProfiles;
 }
-function saveEquipmentProfile(event){
+async function saveEquipmentProfile(event){
  event.preventDefault();if(!cur())return;
  const profile={...equipmentProfile(),equipment:{},links:{...equipmentProfile().links}};
  for(const type of EQUIPMENT_TYPES){profile.equipment[type]={};for(const field of ['status','brand','model','serial','notes'])profile.equipment[type][field]=$('eq-'+type+'-'+field).value.trim()}
  equipmentSection.querySelectorAll('select[data-task]').forEach(select=>profile.links[select.dataset.task]=select.value);
- storeEquipmentProfile(profile);window.waterAppUpdates?.markSaved($('equipmentForm'));$('equipmentSaved').textContent='Equipment profile saved for '+cur().n+'.';
+ if(!await storeEquipmentProfile(profile))return;window.waterAppUpdates?.markSaved($('equipmentForm'));$('equipmentSaved').textContent='Equipment profile saved for '+cur().n+'.';
 }
 function editEquipmentTask(i){
  const t=equipmentProfile().tasks[i];if(!t)return;
  $('eqTaskId').value=t.id;$('eqTaskName').value=t.name;$('eqTaskType').value=t.equipmentType;$('eqTaskDays').value=t.days;$('eqTaskNote').value=t.description;$('eqTaskName').focus();
 }
-function saveEquipmentTask(event){
+async function saveEquipmentTask(event){
  event.preventDefault();if(!cur())return;
  const name=$('eqTaskName').value.trim(),days=Number($('eqTaskDays').value),type=$('eqTaskType').value;
  if(!name||!EQUIPMENT_TYPES.includes(type)||!Number.isInteger(days)||days<1||days>3650)return notify('Enter a task name, equipment type and a whole interval from 1–3650 days.');
  const profile=equipmentProfile(),id=$('eqTaskId').value||'eq-'+uid(),task={id,name,days,equipmentType:type,description:$('eqTaskNote').value.trim()};
- storeEquipmentProfile({...profile,tasks:[...profile.tasks.filter(t=>t.id!==id),task]});
+ if(!await storeEquipmentProfile({...profile,tasks:[...profile.tasks.filter(t=>t.id!==id),task]}))return;
  // Keep unsaved equipment form fields while refreshing only the task list.
  $('equipmentTaskForm').reset();refreshEquipmentTaskList();notify('Maintenance task saved.');
 }
 function refreshEquipmentTaskList(){
  $('equipmentTaskList').innerHTML=equipmentProfile().tasks.map((t,i)=>'<div class="entry"><b>'+esc(t.name)+'</b><p>'+esc(equipmentTitle(t.equipmentType))+' · Every '+t.days+' day(s)</p><p>'+esc(t.description)+'</p><button class="secondary" type="button" onclick="editEquipmentTask('+i+')">Edit Task</button><button class="secondary" type="button" onclick="removeEquipmentTask('+i+')">Delete Task</button></div>').join('');
 }
-function removeEquipmentTask(i){
+async function removeEquipmentTask(i){
  const profile=equipmentProfile(),task=profile.tasks[i];if(!task||!confirm('Delete '+task.name+'? Earlier completion records will be retained.'))return;
- storeEquipmentProfile({...profile,tasks:profile.tasks.filter(t=>t.id!==task.id)});$('equipmentTaskForm').reset();refreshEquipmentTaskList();
+ if(!await storeEquipmentProfile({...profile,tasks:profile.tasks.filter(t=>t.id!==task.id)}))return;$('equipmentTaskForm').reset();refreshEquipmentTaskList();
 }
 function validateEquipmentBackup(data){
  const text=(v,max)=>typeof v==='string'&&v.length<=max;
@@ -83,7 +83,7 @@ function validateEquipmentBackup(data){
 }
 async function restoreEquipmentProfiles(event){
  try{const file=event.target.files[0];if(!file||file.size>5000000)throw Error('Choose an equipment backup below 5 MB.');const incoming=validateEquipmentBackup(JSON.parse(await file.text()));if(!confirm('Restore '+incoming.length+' equipment profile(s)? Matching profiles and equipment tasks will be replaced.'))return;
- const next=[...equipmentProfiles.filter(p=>!incoming.some(x=>x.poolId===p.poolId)),...incoming];persist(EQUIPMENT_KEY,next);equipmentProfiles=next;renderEquipmentProfile();notify('Equipment profiles restored.');
+ const next=[...equipmentProfiles.filter(p=>!incoming.some(x=>x.poolId===p.poolId)),...incoming];if(!await persistCare(EQUIPMENT_KEY,next,equipmentProfiles))return;equipmentProfiles=next;renderEquipmentProfile();notify('Equipment profiles restored.');
  }catch(error){notify(error.message)}finally{event.target.value=''}
 }
 const beforeEquipmentShow=show;show=function(id){beforeEquipmentShow(id);if(id==='equipmentProfile')renderEquipmentProfile()};

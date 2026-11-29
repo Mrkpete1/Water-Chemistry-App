@@ -36,7 +36,7 @@
   }, true);
   function hasUnsaved() {
     for (const el of dirty) if (!el.isConnected || state(el) === baseline.get(el)) dirty.delete(el);
-    return dirty.size > 0 || pendingSaves > 0;
+    return dirty.size > 0 || pendingSaves > 0 || !!window.facilityCare?.busy;
   }
   function elements(root) {
     return typeof root === 'string' ? [...document.querySelectorAll(root)] : [...(root?.querySelectorAll(controls) || [])];

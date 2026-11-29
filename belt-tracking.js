@@ -22,14 +22,14 @@ renderMaintenanceTracker=function(){
 const beltStatusBefore=taskStatus;
 taskStatus=function(task){const last=latestMaintenance(task.id);if(task.id===BELT_CHECK_ID&&last?.beltResult&&last.beltResult!=='both')return {text:'Needs attention — call HydroWorx. Last finding: '+BELT_RESULTS[last.beltResult],due:null};return beltStatusBefore(task);};
 const beltCompleteBefore=completeMaintenanceTask;
-completeMaintenanceTask=function(id){
+completeMaintenanceTask=async function(id){
  if(id!==BELT_CHECK_ID)return beltCompleteBefore(id);
  const pool=cur();if(!pool||cleaningEquipment().beltTracking===false)return;
  const result=$('beltTrackingResult')?.value,date=$('maintenanceDate').value,initials=$('maintenanceInitials').value.trim();
  if(!Object.hasOwn(BELT_RESULTS,result))return notify('Select what you saw in the tracking windows.');
  if(!validMaintenanceDate(date)||!initials)return notify('Enter a valid check date and your initials.');
  const row={id:uid(),poolId:pool.id,pool:pool.n,task:id,label:'Belt tracking: '+BELT_RESULTS[result],date,initials,note:$('maintenanceNote').value,beltResult:result,recorded:new Date().toISOString()};
- const next=[...maintenanceRecords,row];persist('poolMaintenanceV547',next);maintenanceRecords=next;
+ const next=[...maintenanceRecords,row];if(!await persistCare('poolMaintenanceV547',next,maintenanceRecords))return;maintenanceRecords=next;
  $('maintenanceTaskGroups').innerHTML=renderMaintenanceTaskGroups(maintenanceTasks());
  window.waterAppUpdates?.markSaved('#maintenanceDate,#maintenanceInitials,#maintenanceNote');
  renderMaintenanceRecent();

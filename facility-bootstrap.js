@@ -1,4 +1,5 @@
 import { firebaseConfig, loginDomain } from './firebase-config.js';
+import { CareSync, CARE_KEYS, firestoreCareTransport } from './care-sync.js';
 
 const panel = document.querySelector('#facilitySignIn');
 const form = document.querySelector('#facilityLoginForm');
@@ -102,6 +103,7 @@ async function start() {
   authSdk.onAuthStateChanged(auth, async user => {
     if (openingUid && user?.uid !== openingUid) {
       unsubscribe?.();
+      window.facilityCare?.stop();
       document.body.classList.remove('facility-open');
       document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
       location.reload();
@@ -130,12 +132,19 @@ async function start() {
         ['customerSetupV535', JSON.stringify({ facility: setup.name, pools: setup.pools, poolIds })],
         ['pools', '[]']
       ]);
+      const care = new CareSync({storage:localStorage,prefix,
+        transport:firestoreCareTransport({db,sdk:dbSdk,facility,sessionValid:()=>auth.currentUser?.uid===user.uid}),
+        online:()=>navigator.onLine&&auth.currentUser?.uid===user.uid,
+        onChange:()=>window.dispatchEvent(new Event('care-sync-change'))});
+      window.facilityCare=care;
       window.facilityStorage = {
-        getItem: key => provisioned.has(key) ? provisioned.get(key) : localStorage.getItem(prefix + key),
+        getItem: key => Object.hasOwn(CARE_KEYS,key) ? care.getItem(key) : provisioned.has(key) ? provisioned.get(key) : localStorage.getItem(prefix + key),
         setItem: (key, value) => {
+          if (Object.hasOwn(CARE_KEYS,key)) throw new Error('Use the confirmed shared-care save path.');
           if (!provisioned.has(key)) localStorage.setItem(prefix + key, value);
         },
         removeItem: key => {
+          if (Object.hasOwn(CARE_KEYS,key)) throw new Error('Shared care records cannot be removed through browser storage.');
           if (!provisioned.has(key)) localStorage.removeItem(prefix + key);
         }
       };
@@ -189,6 +198,8 @@ async function start() {
       const scripts = document.querySelector('#facilityAppScripts').textContent.trim().split(/\s+/);
       for (const script of scripts) await loadScript(script);
       if (auth.currentUser?.uid !== user.uid) return;
+      care.start();
+      window.addEventListener('online',()=>care.start());
       const refreshStatus = () => {
         syncStatus.textContent = navigator.onLine ? lastStatus : 'Offline · new entries cannot be saved';
       };
