@@ -37,7 +37,10 @@ function manualForModel(name,preview=false) {
  const model = manualModelKey(name);
  const draft = preview && draftManuals.find(m=>m.model===model);
  if(draft) return {...draft,draft:true};
- const m = publishedManuals.find(m=>m.model===model);
+ // Named hot/cold THRIVE pools share the model's published manual.
+ // Exact assignments still take priority for a future pool-specific manual.
+ const sharedModel = /^THRIVE(?:\s*[-\u2013\u2014]\s*|\s+)(?:COLD|HOT)$/.test(model) ? 'THRIVE' : model;
+ const m = publishedManuals.find(m=>m.model===model) || publishedManuals.find(m=>m.model===sharedModel);
  return m ? {...m,url:new URL(m.file,document.baseURI).href} : null;
 }
 function ownerManualCard(name,preview=false) {
