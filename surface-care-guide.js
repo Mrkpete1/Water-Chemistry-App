@@ -1,0 +1,36 @@
+// HydroWorx owner-manual-based surface care; reference-only modal, never changes the active workflow.
+(function(){
+const care={
+ rise:[['Tempered glass (windows and foyer)','Mild dish soap and water; glass cleaner for windows/foyer; 10–20% vinegar solution for mineral scale.','Avoid abrasive pads, paper towels and bleach. Keep cleaner off the acrylic main door.'],['Stainless steel','Spectra-Clean System 1; 3M stainless steel cleaner; Weiman stainless steel cleaner.','Use a soft microfiber cloth. Avoid bleach, steel wool and abrasive pads.'],['Acrylic main door','NOVUS #1; Brillianize; mild dish soap and water.','Do not use ammonia- or alcohol-based cleaners, including Windex; avoid paper towels and abrasives.']],
+ xlr8:[['Polypropylene tub','NOVUS #1; Brillianize; mild dish soap and water. A 10–20% vinegar solution may be used for scale.','Avoid ammonia, alcohol, bleach, paper towels and abrasive pads.']],
+ thrive:[['Acrylic tub and ABS fittings','NOVUS #1; Brillianize; mild dish soap and water. A 10–20% vinegar solution may be used for scale.','Avoid abrasives and chemical cleaners not approved for acrylic.']]
+,
+ // For profiles whose precise surface materials are not established by the currently available manual,
+ // provide a safe, usable routine without claiming HydroWorx approval of branded products.
+ standard:[['Exposed stainless steel, if installed','Mild dish soap and water; clean water rinse; a stainless-steel cleaner confirmed compatible with the installed finish.','Avoid bleach, steel wool, abrasive pads and mineral acids.'],['Pool shell, panels and plastic parts','Mild dish soap diluted in water; clean water rinse; a manufacturer-confirmed cleaner for the specific shell material.','Do not use ammonia, alcohol, vinegar or solvents until the material and its manufacturer guidance are confirmed.'],['Handrails, covers and fittings','Mild dish soap and water; fresh-water rinse; soft microfiber cloth.','Avoid harsh chemicals, abrasive pads and spraying electrical controls.']]
+};
+const modal=document.createElement('div');modal.id='surfaceCareOverlay';modal.className='modal hidden';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Surface cleaning and care');modal.innerHTML='<div class="modalbox" style="max-height:88vh;overflow:auto"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0">Surface Cleaning & Care</h2><button type="button" class="secondary" id="surfaceCareClose">✕ Close</button></div><div id="surfaceCareContents"></div><button type="button" class="secondary" id="surfaceCareReturn">Return to Current Step</button></div>';document.body.appendChild(modal);
+let previousFocus=null;
+function close(){modal.classList.add('hidden');if(previousFocus?.isConnected)previousFocus.focus()}
+modal.querySelector('#surfaceCareClose').onclick=close;modal.querySelector('#surfaceCareReturn').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.classList.contains('hidden'))close()});
+function model(){let p=typeof cur==='function'?cur():null;const v=[p?.m,p?.n,p?.model,p?.type].filter(Boolean).join(' ').toLowerCase();if(/rise/.test(v))return 'rise';if(/xlr8/.test(v))return 'xlr8';if(/thrive/.test(v))return 'thrive';return 'standard'}
+window.openSurfaceCareGuide=function(){previousFocus=document.activeElement;const k=model(),items=care[k],out=modal.querySelector('#surfaceCareContents');if(!items){out.innerHTML='<p>Confirm your selected pool and consult its owner’s manual before using a cleaner.</p>'}else{out.innerHTML='<p><b>'+ (k==='standard' ? (typeof cur==='function'&&cur()?.n||'Selected pool') : k.toUpperCase()) +'</b> · '+(k==='standard'?'General interim care guidance for this profile. The exact shell materials and branded products must be checked against its owner’s manual.':'Owner’s manual cleaning recommendations. Wipe weekly and clean thoroughly monthly, or more often as needed.')+'</p>'+items.map(([surface,products,avoid])=>'<section class="card"><h3>'+surface+'</h3><p><b>Recommended options:</b> '+products+'</p><p><b>Avoid:</b> '+avoid+'</p></section>').join('')+'<p class="muted">Use a clean soft cotton or microfiber cloth. Prevent cleaner from entering pool water. Never mix vinegar with bleach or other cleaning chemicals. '+(k==='standard'?'Source status: General surface-care guidance; model-specific owner-manual approval not yet verified.':'Source: HydroWorx '+k.toUpperCase()+' Owner’s Manual, cleaning section.')+'</p>'}modal.classList.remove('hidden');modal.querySelector('#surfaceCareClose').focus()};
+function attach(){if(document.getElementById('surfaceCareEntry'))return;const main=document.querySelector('main');if(!main)return;const btn=document.createElement('button');btn.type='button';btn.id='surfaceCareEntry';btn.className='secondary';btn.textContent='Surface Cleaning & Care (Owner’s Manual)';btn.onclick=openSurfaceCareGuide;const ref=document.querySelector('#ref .card');if(ref)ref.appendChild(btn);else main.prepend(btn)}
+attach();
+// Preserve the actual reference section and all of its handlers, rather than cloning
+// it and losing IDs, input state, and event listeners.
+const infoIds=new Set(['videos','ref','stainlessCare','maintenance350','cleaningSchedule','maintenance']);
+const refModal=document.createElement('div');refModal.id='referenceOverlay';refModal.className='modal hidden';refModal.setAttribute('role','dialog');refModal.setAttribute('aria-modal','true');refModal.setAttribute('aria-label','Instructions');
+refModal.innerHTML='<div class="modalbox" style="max-height:88vh;overflow:auto"><button type="button" class="secondary" id="referenceClose">✕ Close & Return to Step</button><div id="referenceContents"></div></div>';
+document.body.appendChild(refModal);
+let activeSection=null,anchor=null,refFocus=null;
+function closeReference(){if(!activeSection)return;const section=activeSection;section.classList.add('hidden');anchor.replaceWith(section);activeSection=null;anchor=null;refModal.classList.add('hidden');if(refFocus?.isConnected)refFocus.focus();}
+window.closeReferenceInstructions=closeReference;
+refModal.querySelector('#referenceClose').onclick=closeReference;
+refModal.addEventListener('click',e=>{if(e.target===refModal)closeReference()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!refModal.classList.contains('hidden'))closeReference()});
+function openReference(id){const section=document.getElementById(id);if(!section)return false;if(activeSection)closeReference();refFocus=document.activeElement;anchor=document.createComment('reference return position');section.before(anchor);activeSection=section;refModal.querySelector('#referenceContents').appendChild(section);section.classList.remove('hidden');refModal.classList.remove('hidden');refModal.querySelector('#referenceClose').focus();return true;}
+// Intercept both direct buttons and programmatic show() calls from maintenance tasks.
+const previousShow=window.show;
+window.show=function(id){if(infoIds.has(id)&&openReference(id))return;if(activeSection)closeReference();return previousShow.apply(this,arguments)};
+})();
