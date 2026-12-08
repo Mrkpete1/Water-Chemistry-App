@@ -18,6 +18,15 @@ function homeMaintenanceItems(){
    attention.push({...item,reason:'Call HydroWorx — '+(BELT_RESULTS[last.beltResult]||'review the last belt finding')+'. Recorded '+last.date+'.'});continue;
   }
   const completed=summaryCompletion(task);
+  if(cleaningEquipment().residential){
+   if(task.id==='monthly-filter')continue;
+   if(['daily-water','weekly-water','weekly-shock','weekly-tabs'].includes(task.id)){
+    const day=new Date(today+'T12:00:00').getDay();
+    const scheduled=task.id==='daily-water'?[1,3,5].includes(day):day===1;
+    if(scheduled&&completed!==today)due.push({...item,reason:'Scheduled today · residential profile'});
+    continue;
+   }
+  }
   if(!completed){unrecorded.push({...item,reason:'No completion recorded. Review the checklist to establish the next due date.'});continue;}
   const date=addMaintenanceInterval(completed,task.days||0,task.months||0);
   if(date<today)attention.push({...item,reason:'Overdue since '+date+'. Last recorded '+completed+'.'});
@@ -32,13 +41,14 @@ function renderHomeMaintenanceSummary(){
  if(!pool){homeSummary.innerHTML='<h3>Due Today & Needs Attention</h3><p>Select a pool above to see its reminders.</p>';return;}
  const {due,attention,unrecorded}=homeMaintenanceItems();
  const row=item=>'<div class="entry" data-summary-task="'+esc(item.id)+'"><b>'+esc(item.name)+'</b><p>'+esc(item.reason)+'</p><button type="button" data-summary-open="'+esc(item.id)+'">'+(item.id==='daily-water'?'Open Daily Tests':item.id==='weekly-water'?'Open Weekly Tests':item.id==='weekly-shock'?'Open Shock Workflow':item.id==='filter-pressure'?'Open Filter Pressure Tracker':'Open Checklist')+'</button><button type="button" class="secondary" data-summary-instructions="'+esc(item.action)+'">View Instructions</button></div>';
- homeSummary.innerHTML='<h3>Today for '+esc(pool.n)+'</h3><p class="muted">'+maintenanceToday()+' · Selected pool only</p><section aria-labelledby="homeAttentionTitle"><h4 id="homeAttentionTitle">Needs Attention ('+attention.length+')</h4>'+(attention.length?attention.map(row).join(''):'<p>No overdue tasks or flagged belt/pressure findings in the available records.</p>')+'</section><section aria-labelledby="homeDueTitle"><h4 id="homeDueTitle">Due Today ('+due.length+')</h4>'+(due.length?due.map(row).join(''):'<p>No scheduled tasks due today in the available records.</p>')+'</section>'+(unrecorded.length?'<details><summary>Not Yet Recorded ('+unrecorded.length+')</summary><p>These tasks have no recorded completion; their due dates are unknown.</p>'+unrecorded.map(row).join('')+'</details>':'')+'<p class="muted">After-use tasks still apply after each use. '+careStorageDescription()+' Daily/weekly water logs and weekly shock history also count toward their reminders; in shared mode, these use the loaded shared records. This summary does not certify that a pool is ready for use.</p><button type="button" class="secondary" data-summary-open="all">Open Full Maintenance Checklist</button>';
+ homeSummary.innerHTML='<button type="button" style="font-size:1.5rem;padding:22px;width:100%" data-summary-open="today">DUE TODAY · '+(due.length+attention.length)+' tasks</button><h3>Today for '+esc(pool.n)+'</h3><p class="muted">'+maintenanceToday()+' · Selected pool only</p><section aria-labelledby="homeAttentionTitle"><h4 id="homeAttentionTitle">Needs Attention ('+attention.length+')</h4>'+(attention.length?attention.map(row).join(''):'<p>No overdue tasks or flagged belt/pressure findings in the available records.</p>')+'</section><section aria-labelledby="homeDueTitle"><h4 id="homeDueTitle">Due Today ('+due.length+')</h4>'+(due.length?due.map(row).join(''):'<p>No scheduled tasks due today in the available records.</p>')+'</section>'+(unrecorded.length?'<details><summary>Not Yet Recorded ('+unrecorded.length+')</summary><p>These tasks have no recorded completion; their due dates are unknown.</p>'+unrecorded.map(row).join('')+'</details>':'')+'<p class="muted">After-use tasks still apply after each use. '+careStorageDescription()+' Daily/weekly water logs and weekly shock history also count toward their reminders; in shared mode, these use the loaded shared records. This summary does not certify that a pool is ready for use.</p><button type="button" class="secondary" data-summary-open="all">Open Full Maintenance Checklist</button>';
 }
 homeSummary.addEventListener('click',event=>{
  const button=event.target.closest('button');if(!button)return;
  if(window.waterAppUpdates?.hasUnsaved()){notify('Save or finish your open entries before opening another form.');return;}
  if(button.dataset.summaryInstructions){openMaintenanceTask(button.dataset.summaryInstructions);return;}
- const id=button.dataset.summaryOpen;
+ let id=button.dataset.summaryOpen;
+ if(id==='today'){const x=homeMaintenanceItems();const pending=[...x.due,...x.attention,...x.unrecorded];if(!pending.length)return notify('No recorded tasks due. Verify water before use.');id=(cleaningEquipment().residential&&pending.some(t=>t.id==='weekly-water'))?'weekly-water':pending[0].id;}
  if(id==='daily-water'||id==='weekly-water'){openQuickTest(id==='daily-water'?'daily':'weekly');return;}
  if(id==='weekly-shock'){openShock('weekly');return;}
  show('maintenanceTracker');
