@@ -1,0 +1,9 @@
+Version 5.6.22 — Streamlined maintenance and residential reminders
+
+- Start Today's Maintenance now stays in the guided workflow rather than falling through to the old checklist.
+- Enter chemistry readings once. Confirmed Daily/Weekly log entries themselves count as completed tests; separate checkmarks cannot mark chemistry readings as saved. Prior history remains intact.
+- On the home task list or maintenance checklist, individual chemistry tasks open the streamlined result form. Save Result records the readings and returns to the previous screen.
+- Residential pH/bromine reminders are Monday, Wednesday and Friday; Monday remains the default full weekly maintenance day, which may be changed. A chemistry check is also prompted before scheduled shock when no reading was recorded that day. Test daily (preferably twice daily) and before each use; more often if required. The schedule is a reminder, not a safe-testing minimum. Commercial daily testing remains unchanged.
+- Customer Equipment Profile is now under Reference > Advanced equipment settings (collapsed by default); existing profile data and sync are retained.
+- Existing local and facility storage keys are unchanged.
+- Deploy the entire update-only ZIP contents together at the existing website root. The service worker verifies the complete release, including unchanged assets already in the full app. Do not delete the manuals, videos, resources or customer records.

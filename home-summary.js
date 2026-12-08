@@ -3,6 +3,7 @@ const homeSummary=document.createElement('div');
 homeSummary.id='homeMaintenanceSummary';homeSummary.className='card';
 $('pool').closest('.card').after(homeSummary);
 function summaryCompletion(task){
+ if(['daily-water','weekly-water'].includes(task.id))return chemistryLogCompletion(task.id);
  const dates=maintenanceRecords.filter(r=>r.poolId===cur()?.id&&r.task===task.id).map(r=>r.date);
  const source=task.id==='daily-water'?DAILY:task.id==='weekly-water'?WEEKLY:task.id==='weekly-shock'?HISTORY.filter(r=>r.mode==='Weekly / As-needed Shock'):[];
  dates.push(...source.filter(r=>r.poolId===cur()?.id).map(r=>{if(!String(r.date).includes('T'))return String(r.date);const d=new Date(r.date);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}));
@@ -44,7 +45,7 @@ function renderHomeMaintenanceSummary(){
  homeSummary.innerHTML='<button type="button" style="font-size:1.5rem;padding:22px;width:100%" data-summary-open="today">DUE TODAY · '+(due.length+attention.length)+' tasks</button><h3>Today for '+esc(pool.n)+'</h3><p class="muted">'+maintenanceToday()+' · Selected pool only</p><section aria-labelledby="homeAttentionTitle"><h4 id="homeAttentionTitle">Needs Attention ('+attention.length+')</h4>'+(attention.length?attention.map(row).join(''):'<p>No overdue tasks or flagged belt/pressure findings in the available records.</p>')+'</section><section aria-labelledby="homeDueTitle"><h4 id="homeDueTitle">Due Today ('+due.length+')</h4>'+(due.length?due.map(row).join(''):'<p>No scheduled tasks due today in the available records.</p>')+'</section>'+(unrecorded.length?'<details><summary>Not Yet Recorded ('+unrecorded.length+')</summary><p>These tasks have no recorded completion; their due dates are unknown.</p>'+unrecorded.map(row).join('')+'</details>':'')+'<p class="muted">After-use tasks still apply after each use. '+careStorageDescription()+' Daily/weekly water logs and weekly shock history also count toward their reminders; in shared mode, these use the loaded shared records. This summary does not certify that a pool is ready for use.</p><button type="button" class="secondary" data-summary-open="all">Open Full Maintenance Checklist</button>';
 }
 homeSummary.addEventListener('click',event=>{
- const button=event.target.closest('button');if(!button)return;
+ const button=event.target.closest('button');if(!button||(!button.dataset.summaryOpen&&!button.dataset.summaryInstructions))return;
  if(window.waterAppUpdates?.hasUnsaved()){notify('Save or finish your open entries before opening another form.');return;}
  if(button.dataset.summaryInstructions){openMaintenanceTask(button.dataset.summaryInstructions);return;}
  let id=button.dataset.summaryOpen;

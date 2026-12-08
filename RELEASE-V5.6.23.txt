@@ -1,0 +1,8 @@
+Version 5.6.23 — Model-specific Bromine Feeder & Filter Care
+
+- The care screen now renders the instructions matching the selected pool when opened from Home, Reference, Logs, Cleaning Schedule or the maintenance workflow.
+- RISE shows its existing equalization procedure, cartridge cleaning and CMP PowerClean Mini feeder instructions, with commercial or residential filter reminder wording as appropriate.
+- ECO and EVO use their existing non-equalization procedure; THRIVE and XLR8 each show their own compact system instructions. The listed isolation-valve models use their equipment-specific instructions. The 350 uses its existing Rev B service steps.
+- Unconfirmed models show a safe fallback directing the operator to the installed equipment instructions rather than guessing a procedure based on volume. Verify actual installed equipment before service.
+- No changes to chemistry calculation, logs, saved customer data, maintenance schedule or other features from v5.6.22.
+- Publish all files in the update-only ZIP together at the existing site root. Keep all existing manuals, videos and resources.

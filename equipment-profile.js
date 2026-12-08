@@ -89,5 +89,4 @@ async function restoreEquipmentProfiles(event){
 const beforeEquipmentShow=show;show=function(id){beforeEquipmentShow(id);if(id==='equipmentProfile')renderEquipmentProfile()};
 const beforeEquipmentRender=render;render=function(){beforeEquipmentRender();if(page==='equipmentProfile')renderEquipmentProfile()};
 const beforeEquipmentAction=openMaintenanceTask;openMaintenanceTask=function(action){if(action==='equipment'){show('equipmentProfile');return}beforeEquipmentAction(action)};
-for(const host of [homeActions||$('home'),$('manage')]){const button=document.createElement('button');button.className='secondary';button.textContent='Customer Equipment Profile — Selected Pool';button.onclick=()=>show('equipmentProfile');host.appendChild(button)}
-trackerSection.firstElementChild.insertAdjacentHTML('beforeend','<button class="secondary" onclick="show(\'equipmentProfile\')">Equipment Profile & Task Links</button>');
+const advancedEquipment=document.createElement('details');advancedEquipment.className='card';advancedEquipment.innerHTML='<summary>Advanced equipment settings</summary><p class="muted">Optional equipment details for future service and maintenance tracking.</p><button class="secondary" onclick="show(\'equipmentProfile\')">Customer Equipment Profile — Selected Pool</button>';$('ref').appendChild(advancedEquipment);
