@@ -92,6 +92,7 @@
     const worker = registration?.waiting || registration?.active;
     if (!worker) return null;
     const info = await rpc(worker, 'GET_VERSION');
+    if (!info || !info.version) return null;
     return newer(info.version, VERSION) ? {worker, version:info.version} : null;
   }
   function showOffer(version, manual) {
@@ -112,7 +113,7 @@
         if (!response.ok) throw Error('Version check failed');
         const latest = await response.json();
         if (!/^\d+\.\d+\.\d+$/.test(latest.version)) throw Error('Invalid release');
-        if (newer(latest.version, VERSION)) showOffer(latest.version, manual);
+        if (newer(latest.version, VERSION)) { /* Offer only after a matching worker is installed. */ }
         if (registration) {
           if (!registration.waiting && !registration.installing) await bounded(registration.update());
           const ready = await inspectWorker();
