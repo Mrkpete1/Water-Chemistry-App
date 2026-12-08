@@ -1,6 +1,6 @@
 // GENERATED; publish with matching app files.
 const RELEASE = {
-  "version": "5.6.28",
+  "version": "5.6.29",
   "files": {
     "Taylor-Troubleshooting.pdf": "c4b84b1698c5ce122fe4c65b6b43df1c05e5712dabcedfa61647b40d95519cab",
     "app.js": "60606a1604b190fc9a902fda1306a4337fb2e10e4c67909cf3b77fda6507f8cd",
@@ -22,10 +22,10 @@ const RELEASE = {
     "guided.js": "3bea9de4a289f78b356f4296731fa16b2907609c0274a9f0ccbf57d99dfe74fe",
     "home-summary.js": "6184095478cf6bfefb1100b669177574c8efbdd4c7eceadbd34f1ea591002639",
     "icon.svg": "06e444c1d2a0ff0d7caa8dca515410297de76f35e5aeff968ae1e8d8965dabb1",
-    "index.html": "d0570fa90ff7b8f502fa0d7e4db05ea84839150472598d10aa70b4c1ef51ddff",
+    "index.html": "da28d58a5834d6667c682500229e7d934355921c2ad416b2b423bce1b195604b",
     "maintenance-tracker.js": "576a04a0882a06f3ce915c0a22a866c0198c61cc9935d2d4535561be7a6fccda",
     "maintenance.js": "5235cd685c5eb6f2dfe6c63b3ad7baf6eaa5d4f14027e608c30a9f537a8c4767",
-    "manifest.json": "440ca6fecff6b193b2ff7ce27a20dae4e8c2bedfef4f66d20d199af4b8f4e68b",
+    "manifest.json": "3de6c9a0f1f0fea494403b1eaceba380cab041f173f32d4f4b7952ad74c70dea",
     "manuals/manifest.json": "56cc998287d824f555599a0c149162fddf4152ff326620e1eea398604c34404e",
     "model-maintenance.js": "5e1594791e783b751a2eda753fcd708e04acc613f427f2c90df151c87ae37d5e",
     "owner-manuals.js": "8187376c2ba4094ef3f5f25de67dc2a8f9df66adba175117b4c29553846dd242",

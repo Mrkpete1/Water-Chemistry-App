@@ -1,6 +1,6 @@
 {
-  "name": "Water Chemistry Assistant V5.4.8",
-  "short_name": "Chemistry",
+  "name": "Mark's Pool Care",
+  "short_name": "Mark's Pool Care",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f5f7f9",
@@ -15,4 +15,3 @@
   "scope": "./",
   "id": "./"
 }
-
