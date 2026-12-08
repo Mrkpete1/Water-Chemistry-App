@@ -22,7 +22,7 @@ function homeMaintenanceItems(){
    if(task.id==='monthly-filter')continue;
    if(['daily-water','weekly-water','weekly-shock','weekly-tabs'].includes(task.id)){
     const day=new Date(today+'T12:00:00').getDay();
-    const scheduled=task.id==='daily-water'?[1,3,5].includes(day):day===1;
+    const scheduled=task.id==='daily-water'?residentialTestDays().includes(day):day===residentialWeeklyDay();
     if(scheduled&&completed!==today)due.push({...item,reason:'Scheduled today · residential profile'});
     continue;
    }

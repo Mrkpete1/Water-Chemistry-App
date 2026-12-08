@@ -15,6 +15,7 @@ export function validateCare(kind,row){
   if(kind==='maintenance'&&(!['task','label','initials','note'].every(k=>typeof row[k]==='string')||(row.beltResult!==undefined&&!['both','one','unclear'].includes(row.beltResult))))throw Error('A maintenance record is invalid.');
   if(kind==='pressure'&&(![row.baseline,row.current,row.threshold].every(Number.isFinite)||row.baseline<0||row.current<0||row.baseline>100||row.current>100||row.threshold<1||row.threshold>50))throw Error('A pressure record is invalid.');
  }else if(kind==='checklist'){
+  if(row.weeklyDay!==undefined&&(!Number.isInteger(row.weeklyDay)||row.weeklyDay<0||row.weeklyDay>6))throw Error('Invalid weekly maintenance day.');
   if(row.residential!==undefined&&typeof row.residential!=='boolean')throw Error('Invalid maintenance profile.');
   if(typeof row.door!=='boolean'||typeof row.trainer!=='boolean'||(row.beltTracking!==undefined&&typeof row.beltTracking!=='boolean'))throw Error('Equipment checklist settings are invalid.');
  }else if(kind==='equipment'){
