@@ -1,0 +1,9 @@
+Mark's Pool Care 5.6.31 — guided maintenance dosage and help placement
+Based on 5.6.30 (includes RISE surface-care updates).
+- Main content first; contact Mark and version below every screen, contact panel collapsed by default.
+- Start Today's Maintenance and direct weekly/daily/pre-use entries calculate recommendations using the existing chemistry functions and selected pool volume.
+- Existing calcium, alkalinity, pH demand, bromine calculations and product assumptions unchanged. Sequential corrections, exact product-label instructions, and retests remain necessary.
+- Saved out-of-range readings stay visible and can be retested in place; latest out-of-range logs remain in the guided plan until corrected.
+- Existing log append, storage, customer setup, Firebase configuration and synchronization mechanisms unchanged.
+Deployment: extract and overlay on existing GitHub Pages app folder. Preserve existing manuals, media and other assets, including Taylor-Troubleshooting.pdf and manuals/manifest.json. Publish all app files together; do not clear browser data. Confirm version 5.6.31 and use in-app Check for Updates when available.
+Testing: JavaScript syntax checks and targeted automated logic tests passed. Live browser and authenticated Firebase end-to-end testing not completed.

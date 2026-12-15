@@ -1,17 +1,17 @@
 // GENERATED; publish with matching app files.
 const RELEASE = {
-  "version": "5.6.29",
+  "version": "5.6.32",
   "files": {
     "Taylor-Troubleshooting.pdf": "c4b84b1698c5ce122fe4c65b6b43df1c05e5712dabcedfa61647b40d95519cab",
-    "app.js": "60606a1604b190fc9a902fda1306a4337fb2e10e4c67909cf3b77fda6507f8cd",
+    "app.js": "bae117fa3337a8c5a612280f653a1295fba9785f4e9c1dccf2e853a569e16b06",
     "belt-tracking.js": "1906e0f2d16fc83c048cd29c16694c4dec031e57ffa8e2267e0e14450617cb34",
     "care-sync.js": "e182c23c83cd482c140fcdafae2fe596420886ab906cfae2dd2bd0ecfb393014",
     "catalog-migration.js": "f4cc82849d0c9389636fbdb8908fcab9906074f92a4980cfb09a6e5fe64bb50d",
     "catalog-ui.js": "f10e5e3006128dfc9fcfe1b66f45c5828f6a5bf9f2080a4d625eb20aeb609982",
     "chemistry.js": "64db6b3622c8d6bd70350b7db808a82b6b92cd309d7196700a2a4a58b8f5e3c5",
-    "cleaning-schedule.js": "bfeb465705a84d6f68fc02b2025933aae14b41b2e73109feadf3e393cdc706c4",
-    "contact-buttons.js": "8c8bf781cc86ce0d22d4761efb355afb4978b32d9523c0dfa840be1cbb33402a",
-    "contact.js": "8c8bf781cc86ce0d22d4761efb355afb4978b32d9523c0dfa840be1cbb33402a",
+    "cleaning-schedule.js": "baaf51b4ce3634f4f917b9041a84f7ea214107dc14aabd2e8134f78e56b3c8e5",
+    "contact-buttons.js": "be9a432396bf5502303fe71c464e0b3fb4ee74699144558345c3c73d5c5f101c",
+    "contact.js": "be9a432396bf5502303fe71c464e0b3fb4ee74699144558345c3c73d5c5f101c",
     "customer-records.js": "ee5a775396af43f64a9ee8ab25ce743d13fd1c3689bbc4be0ef41148984ff516",
     "customer-resources.js": "6b98b7b3f89453cdbcafec278123185910b6837337d906adf3472a2f18ba2572",
     "customer-setup.js": "b69f2c7f648e3e669f6831598cb4c3eee07bb105ebdffa041a68747ddb53f75f",
@@ -19,11 +19,11 @@ const RELEASE = {
     "equipment-profile.js": "a6551be96ec9e528f2760d2186b88377078565345834dd42692d9ae8a1d4fd76",
     "facility-bootstrap.js": "88bc87076b239a2e1308a3a084c346adfa86faad3e594dd8194869c39f5a5378",
     "firebase-config.js": "81108590482d8c90e702461cdd8215b82c6378ca2b4272b5e4cbc0ebb5f76aed",
-    "guided.js": "3bea9de4a289f78b356f4296731fa16b2907609c0274a9f0ccbf57d99dfe74fe",
+    "guided.js": "661ed75a45feeb7160935188b32c7f0ac450654b9ee590c541af6fdcd8f3219a",
     "home-summary.js": "6184095478cf6bfefb1100b669177574c8efbdd4c7eceadbd34f1ea591002639",
     "icon.svg": "06e444c1d2a0ff0d7caa8dca515410297de76f35e5aeff968ae1e8d8965dabb1",
-    "index.html": "da28d58a5834d6667c682500229e7d934355921c2ad416b2b423bce1b195604b",
-    "maintenance-tracker.js": "576a04a0882a06f3ce915c0a22a866c0198c61cc9935d2d4535561be7a6fccda",
+    "index.html": "01dcffe045ff151ded8d17de460afef405e8447592e0e0fecb8a2572c4ab18d9",
+    "maintenance-tracker.js": "33daa44551ff2ff6dbad7e8ca6a77b1d6f4d71a1ea05218231c81832233ae924",
     "maintenance.js": "5235cd685c5eb6f2dfe6c63b3ad7baf6eaa5d4f14027e608c30a9f537a8c4767",
     "manifest.json": "3de6c9a0f1f0fea494403b1eaceba380cab041f173f32d4f4b7952ad74c70dea",
     "manuals/manifest.json": "56cc998287d824f555599a0c149162fddf4152ff326620e1eea398604c34404e",
@@ -39,7 +39,7 @@ const RELEASE = {
     "storage.js": "d43a6baa5fc48b020b4a37f1cb97c36d795459fef01662e0109396862aea2f8b",
     "template-auth.js": "ac005a93a7cfb2fdfc9ec04d7baae2f266f1506804b0cfcc6a3acb2b77201f9a",
     "updates.js": "e63cd15c9589d499aa2c83fe79f3ef7692c0bcff8ca9b42e0015ce49c38c4e2e",
-    "surface-care-guide.js": "b65f8aa5f98d302c0a10b528a12894581851fc5458b58e2ddffd3a72a42740ae"
+    "surface-care-guide.js": "ab1b87b8b7a052da4257a3d78d1c83a3521af34ec3fad60aac5c42ed3d8ce11c"
   }
 };
 /* Included by prepare-release.py in sw.js; never register this file directly. */

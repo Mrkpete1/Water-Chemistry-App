@@ -1,0 +1,8 @@
+Mark's Pool Care V5.6.32 — bromine correction guidance
+Includes all V5.6.31 guided dosage and help-placement changes, plus V5.6.30 surface care.
+- Low bromine: feeder inspection and slow adjustment; compatible MPS first, chlorinated shock or approved brominating granules as alternative options. Only one treatment, with pH/balance and product-label safeguards. Inline dry-product label-rate calculator; 1 lb per 10,000 gal is a conditional example, not a universal dose. MPS requires an established bromide reserve.
+- High bromine: no further bromine or shock, reduce/pause feeder per instructions, normal circulation, wait/retest, estimated controlled dilution to app target of 4 ppm (zero-bromine replacement-water assumption), observe safe model drain/refill limits.
+- Guidance is live in guided maintenance, direct daily/pre-use/retest tests, and manual daily log; also present in routine review. Fresh-fill-specific procedure unchanged.
+- Same storage keys, existing Firebase and log APIs. No production deployment.
+Publish by overlaying this complete app-code update on the existing GitHub Pages deployment. Retain manuals, media, other required deployed files, and all browser/customer data. Versioned service-worker hashes refreshed.
+Validation: automated JavaScript logic checks for 750i volume scaling, low/high/pH-blocked paths, product-label calculator, dilution estimate and previous save/retest logic. No live iPad or authenticated Firebase test.
