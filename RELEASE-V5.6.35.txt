@@ -1,0 +1,5 @@
+Mark's Pool Care v5.6.35 — Shock follow-up
+Weekly shock is the final guided maintenance step. Removed the mandatory post-shock pH/bromine retest step. The shock screen, low-bromine correction, Fresh Fill startup and Reference now distinguish optional label-directed sanitizer testing from deferred pH testing, with warnings about oxidizer interference. Reliable sanitizer and pH tests and label/facility re-entry criteria remain required before use. Routine water balance corrections and daily/weekly logs are unchanged. Existing saved shock profiles retain custom instructions; the legacy generic 15+30 minute shock instruction is updated when loaded.
+Includes v5.6.34 reminder-first UI and prior updates. No changes to storage keys, customer records, dosing calculations, or Firebase settings.
+Overlay extracted app files on GitHub Pages; keep deployed manuals, videos and other assets. Do not clear browser data.
+Validation: JS syntax, actual guided scheduling, reminder markup, prior dosage and log/feeder note logic tests passed. No live iPad or authenticated Firebase test; not deployed to GitHub.
