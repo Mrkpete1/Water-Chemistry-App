@@ -5,7 +5,6 @@ document.querySelector('main').appendChild(maintenanceSection);
 function maintenanceButton(){const b=document.createElement('button');b.className='secondary';b.textContent='Bromine Feeder & Filter Care';b.onclick=()=>show('maintenance');return b}
 $('home').appendChild(maintenanceButton());
 const maintenanceReference=document.createElement('div');maintenanceReference.className='card';maintenanceReference.appendChild(maintenanceButton());$('ref').appendChild(maintenanceReference);
-const renderLogBeforeMaintenance=renderLog;renderLog=function(type){renderLogBeforeMaintenance(type);if(type==='weekly')$('logForm').prepend(maintenanceButton())};
 
 const careModels=new Map([
  ['RISE','RISE'],['RISE RESIDENTIAL','RISE'],['RESIDENTIAL RISE','RISE'],['ECO','ECO'],['EVO','EVO'],['ECO / EVO','ECO / EVO'],['ECO/EVO','ECO / EVO'],

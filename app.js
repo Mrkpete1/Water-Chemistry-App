@@ -150,7 +150,7 @@ async function saveLog() {
  controls.forEach(control => control.disabled = true);
  try {
   if (await window.facilityLogs.append(type, r)) {
-   if (page === 'logs' && $('logEntryCard') === form) renderLog(type);
+   if (page === 'logs' && $('logEntryCard') === form) { renderLog(type); if($('pastReading'))$('pastReading').open=false; }
    notify(window.localMode ? 'Reading saved on this device.' : 'Reading saved to shared history.');
   }
  } finally {

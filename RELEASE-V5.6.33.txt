@@ -1,0 +1,7 @@
+Mark's Pool Care V5.6.33 — simplified home and feeder notes
+Includes V5.6.32 bromine guidance, V5.6.31 guided dosages and V5.6.30 surface care.
+Home More options has three actions: extra calcium/alkalinity test, as-needed shock, maintenance checklist and filter pressure.
+Daily/pre-use test and guided schedule remain on Home. Fresh Fill, History, Logs and Reference remain in the bottom navigation. Full routine tests and video library move to Reference, alongside consolidated care instructions. Selected pool resources and manual remain accessible in a collapsed Home panel. No required instructions or existing records deleted.
+Bromine feeder notes: optional typical tablets/week, current dial setting and free text, available in the maintenance checklist at any time and the guided weekly feeder task. Records use the existing pool-scoped maintenance history and confirmed shared-care save mechanism. A standalone note does not complete a maintenance task. Last note, maintenance history and existing maintenance CSV retain recorded notes. No Firebase schema or rules changes required.
+Publish by overlaying this app-code update on the existing GitHub Pages deployment. Retain deployed manuals, media and other required assets. Do not clear local data. No production deployment performed.
+Validation: syntax checks, simulated UI action/visibility checks, note/save validation and shared maintenance record compatibility, guided feeder note + existing dosage and retest logic tests passed. Live browser/iPad and authenticated Firebase end-to-end testing not completed.

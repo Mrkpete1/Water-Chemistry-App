@@ -1,9 +1,9 @@
 // GENERATED; publish with matching app files.
 const RELEASE = {
-  "version": "5.6.32",
+  "version": "5.6.34",
   "files": {
     "Taylor-Troubleshooting.pdf": "c4b84b1698c5ce122fe4c65b6b43df1c05e5712dabcedfa61647b40d95519cab",
-    "app.js": "bae117fa3337a8c5a612280f653a1295fba9785f4e9c1dccf2e853a569e16b06",
+    "app.js": "e7558218fc4f67d246fe4763a2a3722575d17850b62594da192c749071807f35",
     "belt-tracking.js": "1906e0f2d16fc83c048cd29c16694c4dec031e57ffa8e2267e0e14450617cb34",
     "care-sync.js": "e182c23c83cd482c140fcdafae2fe596420886ab906cfae2dd2bd0ecfb393014",
     "catalog-migration.js": "f4cc82849d0c9389636fbdb8908fcab9906074f92a4980cfb09a6e5fe64bb50d",
@@ -13,18 +13,18 @@ const RELEASE = {
     "contact-buttons.js": "be9a432396bf5502303fe71c464e0b3fb4ee74699144558345c3c73d5c5f101c",
     "contact.js": "be9a432396bf5502303fe71c464e0b3fb4ee74699144558345c3c73d5c5f101c",
     "customer-records.js": "ee5a775396af43f64a9ee8ab25ce743d13fd1c3689bbc4be0ef41148984ff516",
-    "customer-resources.js": "6b98b7b3f89453cdbcafec278123185910b6837337d906adf3472a2f18ba2572",
+    "customer-resources.js": "b06080d064e93fa0496edb3157f6697cfb136834713609dd8f4c4c13230ac97b",
     "customer-setup.js": "b69f2c7f648e3e669f6831598cb4c3eee07bb105ebdffa041a68747ddb53f75f",
     "ensure-all-templates.js": "c9201dc242e68020c1383b62d7514b58ad59e3b73b5f939d1d3f765650266b25",
     "equipment-profile.js": "a6551be96ec9e528f2760d2186b88377078565345834dd42692d9ae8a1d4fd76",
     "facility-bootstrap.js": "88bc87076b239a2e1308a3a084c346adfa86faad3e594dd8194869c39f5a5378",
     "firebase-config.js": "81108590482d8c90e702461cdd8215b82c6378ca2b4272b5e4cbc0ebb5f76aed",
-    "guided.js": "661ed75a45feeb7160935188b32c7f0ac450654b9ee590c541af6fdcd8f3219a",
+    "guided.js": "d5bc3f2b50cb65ba3900e5fcfa6af367ffc3bef1ab9e2658ab31e098631cec60",
     "home-summary.js": "6184095478cf6bfefb1100b669177574c8efbdd4c7eceadbd34f1ea591002639",
     "icon.svg": "06e444c1d2a0ff0d7caa8dca515410297de76f35e5aeff968ae1e8d8965dabb1",
-    "index.html": "01dcffe045ff151ded8d17de460afef405e8447592e0e0fecb8a2572c4ab18d9",
-    "maintenance-tracker.js": "33daa44551ff2ff6dbad7e8ca6a77b1d6f4d71a1ea05218231c81832233ae924",
-    "maintenance.js": "5235cd685c5eb6f2dfe6c63b3ad7baf6eaa5d4f14027e608c30a9f537a8c4767",
+    "index.html": "2849d7840980638dee376e4f573ac27397c6d53d3fa264731e2f4cc6887470be",
+    "maintenance-tracker.js": "764aa0993f37c4d6cfda13c936e2dfcb8d008eccb1b1bf83f13884f8be741a47",
+    "maintenance.js": "fe63d2747a05868532e5a8688f18b00117c20982bf1f87c8cad3bf3383f60263",
     "manifest.json": "3de6c9a0f1f0fea494403b1eaceba380cab041f173f32d4f4b7952ad74c70dea",
     "manuals/manifest.json": "56cc998287d824f555599a0c149162fddf4152ff326620e1eea398604c34404e",
     "model-maintenance.js": "5e1594791e783b751a2eda753fcd708e04acc613f427f2c90df151c87ae37d5e",
@@ -34,12 +34,12 @@ const RELEASE = {
     "preset-catalog.js": "e4ac4b7a269ad1599f671166b888655689ad1084c5cfcc176ca3d2cd67cdba07",
     "resource-validation.js": "8fed8b57b963a012800f78e694ad49ed94865d862ea1f58005cd62695fb07620",
     "shared-care-ui.js": "81cb242228d012b26f8de25c99718f0c6be524d1716f1a478d49987bedc640af",
-    "shock.js": "27618717ea197af6cbc2adf6d887a4b06405552edb5500c6e21e3acde82ffe8a",
-    "stainless-care.js": "05df382f8040715476ef1a9cd4a412a3fd76527b9816859f0db02314f6bf39b9",
+    "shock.js": "5e0e83be3121bece20e23f1eab7de03602ba55660717cd160939eb11b5ffc672",
+    "stainless-care.js": "a453d5a6e163037b2b5d94cbb086642cd02dda2f401175c3fae0984594a4eef7",
     "storage.js": "d43a6baa5fc48b020b4a37f1cb97c36d795459fef01662e0109396862aea2f8b",
     "template-auth.js": "ac005a93a7cfb2fdfc9ec04d7baae2f266f1506804b0cfcc6a3acb2b77201f9a",
     "updates.js": "e63cd15c9589d499aa2c83fe79f3ef7692c0bcff8ca9b42e0015ce49c38c4e2e",
-    "surface-care-guide.js": "ab1b87b8b7a052da4257a3d78d1c83a3521af34ec3fad60aac5c42ed3d8ce11c"
+    "surface-care-guide.js": "a0e9e1b951e1feddd89b17b6db67bc6a0b49558ed449a9b37ac6b01400c9a83f"
   }
 };
 /* Included by prepare-release.py in sw.js; never register this file directly. */

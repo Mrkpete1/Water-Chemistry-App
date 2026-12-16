@@ -8,6 +8,6 @@ stainlessCareSection.innerHTML=`<div class="card"><h2>Stainless Steel Care & Cle
 <div class="card"><p class="muted">Care guidance summarized from HydroWorx 350 Owner Manual Rev B (September 2, 2021), section 3.12.1. Follow any additional instructions for your pool’s finishes and installed equipment.</p><button class="secondary" onclick="show('home')">Back to Home</button></div>`;
 document.querySelector('main').appendChild(stainlessCareSection);
 function stainlessCareButton(){const button=document.createElement('button');button.className='secondary';button.textContent='Stainless Steel Care & Cleaning';button.onclick=()=>show('stainlessCare');return button}
-const homeActions=$('home').querySelector('button[onclick="show(\'ref\')"]')?.parentElement;
+const homeActions=$('homeActions');
 (homeActions||$('home')).appendChild(stainlessCareButton());
 const stainlessReference=document.createElement('div');stainlessReference.className='card';stainlessReference.appendChild(stainlessCareButton());$('ref').appendChild(stainlessReference);

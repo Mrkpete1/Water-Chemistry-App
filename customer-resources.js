@@ -52,6 +52,7 @@ function openSelectedPoolManual(){
  const cards=customerResourcesCard.querySelectorAll('.manual-download-card');
  if(!cards.length){notify('No owner\'s manual is assigned to this pool. Contact your facility administrator.');return;}
  show('home');
+ const details=$('poolResourcesDetails');if(details)details.open=true;
  customerResourcesCard.scrollIntoView({behavior:'smooth',block:'start'});
  cards[0].style.outline='3px solid #155d8d';
  setTimeout(()=>{cards[0].style.outline='';},2200);
