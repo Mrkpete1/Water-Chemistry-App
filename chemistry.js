@@ -9,7 +9,22 @@ const den={ca:.471,bi:.626,acid:.745,soda:.547,spa:.65,hth:.66},soda=[0,.51,1.03
 const all=()=>sortedPools([...P,...C]),cur=()=>sid?all().find(x=>x.id===sid)||null:null,f=(x,d=2)=>Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
 function doseNumber(n){return f(Math.floor((n+1e-10)*1000)/1000,3)}
 function wt(oz){if(oz>0&&oz<.001)return '<0.001 oz — use a suitable precision scale';if(oz>=16){let l=Math.floor(oz/16);return `${l} lb ${doseNumber(oz-l*16)} oz`}return `${doseNumber(oz)} oz`}
-function vol(oz,d){let c=(oz/16)/d;if(c>=.5)return `≈ ${doseNumber(c)} cups`;let t=c*16;if(t>=1)return `≈ ${doseNumber(t)} tbsp`;return `≈ ${doseNumber(c*48)} tsp`}
+// Dry-volume measurements use US fluid ounces at 1 fl oz and above.
+// 1 US fl oz = 2 tbsp = 6 tsp. The product density/weight dose is unchanged.
+function formatDryVolume(flOz,approximate=true){
+ if(!Number.isFinite(flOz)||flOz<=0)return 'Volume unavailable — measure by weight';
+ const prefix=approximate?'≈ ':'';
+ if(flOz>=1-1e-10)return `${prefix}${doseNumber(flOz)} US fl oz`;
+ if(flOz>=.5-1e-10)return `${prefix}${doseNumber(flOz*2)} level tbsp`;
+ return `${prefix}${doseNumber(flOz*6)} level tsp`;
+}
+function vol(oz,d){return formatDryVolume(oz/(2*d));}
+// For shock, retain the prior approximate 5 g/level teaspoon conversion only
+// where the exact product supports it. The optional label value takes precedence.
+function shockDryVolume(oz,gramsPerTsp=5){return formatDryVolume(oz*28.349523125/(6*gramsPerTsp));}
+function shockVolumeChoice(oz,gramsPerTsp=5,confirmed=false){
+ return '<p><b>OR MEASURE: '+shockDryVolume(oz,gramsPerTsp)+' by volume</b></p><p class="muted">'+(confirmed?'Based on the entered product-label conversion of '+f(gramsPerTsp,3)+' g per level teaspoon.':'Volume estimate assumes 5 g per level teaspoon; measure only if the exact product matches this conversion.')+' Otherwise weigh or follow the product’s own measuring directions. Choose one method, not both.</p>';
+}
 function R(status,oz,product,density,msg){return{status,oz,product,density,msg}}
 // Ideal range specified by the app owner: identical for every pool/model.
 const CALCIUM_TARGET=Object.freeze({min:200,max:300});
