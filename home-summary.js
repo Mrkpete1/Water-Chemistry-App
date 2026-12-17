@@ -22,9 +22,10 @@ function homeMaintenanceItems(){
   if(cleaningEquipment().residential){
    if(task.id==='monthly-filter')continue;
    if(['daily-water','weekly-water','weekly-shock','weekly-tabs'].includes(task.id)){
-    const day=new Date(today+'T12:00:00').getDay();
-    const scheduled=task.id==='daily-water'?residentialTestDays().includes(day):day===residentialWeeklyDay();
-    if(scheduled&&completed!==today)due.push({...item,reason:'Scheduled today · residential profile'});
+    const day=new Date(today+'T12:00:00').getDay(),weekly=typeof residentialWeeklyDay==='function'?residentialWeeklyDay():1,testDays=typeof residentialTestDays==='function'?residentialTestDays():[1,3,5];
+    if(task.id==='weekly-shock'&&typeof residentialShockDueDate==='function'){
+     const nextDate=residentialShockDueDate(completed,today);if(nextDate<today)attention.push({...item,reason:'Shock overdue since '+nextDate+'.'});else if(nextDate===today)due.push({...item,reason:'Scheduled shock treatment today.'});
+    }else{const scheduled=task.id==='daily-water'?testDays.includes(day):day===weekly;if(scheduled&&completed!==today)due.push({...item,reason:'Scheduled today · residential profile'});}
     continue;
    }
   }
