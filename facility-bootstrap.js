@@ -253,6 +253,16 @@ function modeURL(mode) {
   const url = new URL(location.href);
   url.searchParams.delete('local'); url.searchParams.delete('facility');
   if (mode) url.searchParams.set(mode, '1');
+  // An explicit exit from standalone must not retain the customer setup
+  // fragment: the startup router treats that fragment as a standalone link.
+  // This changes navigation only, not any stored customer data or logs.
+  if (mode !== 'local') {
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (fragment.has('setup')) {
+      fragment.delete('setup');
+      url.hash = fragment.toString();
+    }
+  }
   return url;
 }
 async function startLocal() {
