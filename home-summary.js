@@ -34,8 +34,8 @@ function homeMaintenanceItems(){
   if(date<today)attention.push({...item,reason:'Overdue since '+date+'. Last recorded '+completed+'.'});
   else if(date===today)due.push({...item,reason:'Due today · last recorded '+completed+'.'});
  }
- const pressure=filterReadings.filter(r=>r.poolId===cur()?.id).slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.recorded).localeCompare(String(a.recorded)))[0];
- if(pressure&&pressure.current-pressure.baseline>=pressure.threshold)attention.unshift({id:'filter-pressure',name:'Filter pressure reached its cleaning reminder',action:'filter',reason:f(pressure.current-pressure.baseline)+' PSI above the recorded clean-filter baseline (reminder: '+f(pressure.threshold)+' PSI). Reading dated '+pressure.date+'. Review the filter instructions and record a fresh reading after service.'});
+ const {reading:pressure,high}=currentFilterReview();
+ if(high)attention.unshift({id:'filter-pressure',name:'Filter pressure reached its cleaning reminder',action:'filter',reason:f(pressure.current-pressure.baseline)+' PSI above the recorded clean-filter baseline (reminder: '+f(pressure.threshold)+' PSI). Reading dated '+pressure.date+'. Review the filter instructions and record a fresh reading after service.'});
  return {due,attention,unrecorded};
 }
 function renderHomeMaintenanceSummary(){

@@ -102,7 +102,7 @@ function smartReading(id,key,callback=''){
 function setReading(id,v){const el=$(id);if(!el)return;el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));}
 function stepReading(id,delta){const el=$(id);if(!el)return;setReading(id,Math.max(0,(Number(el.value)||0)+delta));}
 function syncReading(id){const el=$(id),slider=$(id+'_slider');if(slider&&el?.value!==''&&Number.isFinite(Number(el.value)))slider.value=String(Math.min(8.4,Math.max(6.8,Number(el.value))));}
-function numeric(id,label,oninput=''){return `<label for="${id}">${label}</label>${smartReading(id,['taPH','freshPH','rp'].includes(id)?'pH':id==='v1'?'calcium':id==='v2'?'ta':id==='v3'?'pH':id==='v4'?'bromine':'other',oninput)}`}
+function numeric(id,label,oninput=''){return `<label for="${id}">${label}</label>${smartReading(id,['taPH','rp'].includes(id)?'pH':id==='v1'?'calcium':id==='v2'?'ta':id==='v3'?'pH':id==='v4'?'bromine':'other',oninput)}`}
 function demandSelect(id,callback){return `<label for="${id}" id="${id}Label">Taylor demand drops</label><select id="${id}" onchange="${callback}"><option value="0">Select 1–5 drops</option>${[1,2,3,4,5].map(i=>`<option>${i}</option>`).join('')}</select><p class="muted">If demand exceeds 5 drops, do not extrapolate this lookup. Follow kit instructions and retest in stages.</p>`}
 function product(id,callback){return `<input type="hidden" id="${id}" value="SpaGuard">`}
 function value(id){const s=$(id).value;if(s==='')return null;const v=Number(s);return Number.isFinite(v)&&v>=0?v:NaN}
