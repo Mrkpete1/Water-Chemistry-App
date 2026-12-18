@@ -1,6 +1,6 @@
 // GENERATED; publish with matching app files.
 const RELEASE = {
-  "version": "5.6.49",
+  "version": "5.6.50",
   "files": {
     "Taylor-Troubleshooting.pdf": "c4b84b1698c5ce122fe4c65b6b43df1c05e5712dabcedfa61647b40d95519cab",
     "app.js": "b21c012aaf3994bc6c2107181c044f827dc9380a3f6e1dfaf6ef58e2c8a01c32",
@@ -17,12 +17,12 @@ const RELEASE = {
     "customer-setup.js": "b69f2c7f648e3e669f6831598cb4c3eee07bb105ebdffa041a68747ddb53f75f",
     "ensure-all-templates.js": "c9201dc242e68020c1383b62d7514b58ad59e3b73b5f939d1d3f765650266b25",
     "equipment-profile.js": "a6551be96ec9e528f2760d2186b88377078565345834dd42692d9ae8a1d4fd76",
-    "facility-bootstrap.js": "38877063070dd9ebbff1e5fa5d846a0c57e2a6a10a4718217bd930f131413a3d",
+    "facility-bootstrap.js": "7544d34f69863c047f72f386b40e14f33b6c022a579ef885d1ddf5df08b4216f",
     "firebase-config.js": "81108590482d8c90e702461cdd8215b82c6378ca2b4272b5e4cbc0ebb5f76aed",
     "guided.js": "c8763e59c59acc4f3adcf3ad37e924dc159692e0ef73931cccd178fd1f241965",
     "home-summary.js": "00183887e8b60510a91c535e668267754a7f96a94717147cbd1c01cb0c60ca59",
     "icon.svg": "06e444c1d2a0ff0d7caa8dca515410297de76f35e5aeff968ae1e8d8965dabb1",
-    "index.html": "437b498b79ee1e1152aab80b3c9e6e4d407a7dd876c26ba4434c00cddc857f27",
+    "index.html": "55c9ec0c5757f9e65ffd5e0c407256619bb5910c7ec3e12618a9da7deb8da7e8",
     "maintenance-tracker.js": "27968ba2364d829b7528bf90f635b3a6cf7a36c8c3820e206910717811766eef",
     "maintenance.js": "90e97d9705c356fd5daa3649b45a51aa4bff2306b5ad5482e0005d1022481c13",
     "manifest.json": "3de6c9a0f1f0fea494403b1eaceba380cab041f173f32d4f4b7952ad74c70dea",

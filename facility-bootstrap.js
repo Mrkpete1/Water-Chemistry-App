@@ -4,6 +4,7 @@ import { CareSync, CARE_KEYS, firestoreCareTransport } from './care-sync.js';
 const panel = document.querySelector('#facilitySignIn');
 const form = document.querySelector('#facilityLoginForm');
 const status = document.querySelector('#facilityLoginStatus');
+const formStatus = document.querySelector('#facilityFormStatus');
 const signOutButton = document.querySelector('#facilitySignOut');
 const retryButton = document.querySelector('#facilityRetry');
 const syncStatus = document.querySelector('#facilitySyncStatus');
@@ -36,6 +37,15 @@ function facilitySetup(raw) {
     return { id: pool.id, n: pool.n.trim().toUpperCase(), g: pool.g, p: 1, facility: name };
   });
   return { name, pools };
+}
+
+// Keep the existing short facility usernames, but also accept the exact
+// email registered in Firebase Authentication. Access remains scoped by UID.
+function facilityLoginEmail(value) {
+  const input = value.trim().replaceAll('’', "'");
+  if (/^[a-z0-9][a-z0-9'-]{0,59}$/i.test(input)) return input.toLowerCase() + '@' + loginDomain;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input) && input.length <= 254) return input;
+  return null;
 }
 
 async function start() {
@@ -77,24 +87,25 @@ async function start() {
   retryButton.onclick = () => location.reload();
   form.onsubmit = async event => {
     event.preventDefault();
-    const username = form.elements.username.value.trim().toLowerCase().replaceAll('’', "'");
-    if (!/^[a-z0-9][a-z0-9'-]{0,59}$/.test(username)) {
-      status.textContent = 'Enter the facility username using letters, numbers, hyphens, or apostrophes.';
+    const email = facilityLoginEmail(form.elements.username.value);
+    if (!email) {
+      formStatus.textContent = 'Enter the facility username or full email address from your setup.';
       return;
     }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
-    status.textContent = 'Signing in…';
+    formStatus.textContent = 'Signing in…';
     try {
       await authSdk.setPersistence(auth, form.elements.remember.checked ?
         authSdk.browserLocalPersistence : authSdk.browserSessionPersistence);
-      await authSdk.signInWithEmailAndPassword(auth, username + '@' + loginDomain,
-        form.elements.password.value);
+      await authSdk.signInWithEmailAndPassword(auth, email, form.elements.password.value);
       form.reset();
     } catch (error) {
-      status.textContent = error.code === 'auth/network-request-failed' ?
+      formStatus.textContent = error.code === 'auth/network-request-failed' ?
         'Could not connect. Check your connection and try again.' :
-        'Sign-in failed. Check the facility username and password, then try again.';
+        error.code === 'auth/too-many-requests' ?
+        'Too many sign-in attempts. Wait a while before trying again.' :
+        'Sign-in failed. Check the email or username and password provided for your facility.';
     } finally {
       button.disabled = false;
     }
@@ -110,7 +121,7 @@ async function start() {
       return;
     }
     if (!user) {
-      status.textContent = 'Use the username and password provided for your facility.';
+      status.textContent = 'Use the username or email and password provided for your facility.';
       form.hidden = false;
       return;
     }
@@ -122,8 +133,20 @@ async function start() {
     try {
       const facility = dbSdk.doc(db, 'facilities', user.uid);
       const profile = await dbSdk.getDocFromServer(facility);
-      if (!profile.exists()) throw new Error('Facility profile missing.');
-      const setup = facilitySetup(profile.data().setup);
+      if (!profile.exists()) {
+        status.textContent = 'Signed in, but no facility profile was found. Ask Mark to check the Firestore facility document ID.';
+        retryButton.hidden = false;
+        return;
+      }
+      let setup;
+      try {
+        if (typeof profile.data().setup !== 'string') throw new Error('Setup must be a string.');
+        setup = facilitySetup(profile.data().setup);
+      } catch {
+        status.textContent = 'Signed in, but the facility setup is incomplete or invalid. Ask Mark to check the setup field.';
+        retryButton.hidden = false;
+        return;
+      }
       if (auth.currentUser?.uid !== user.uid) return;
       const prefix = 'waterChemistryFacility:' + firebaseConfig.projectId + ':' + user.uid + ':';
       const poolIds = Object.fromEntries(setup.pools.map(p => [JSON.stringify([p.n, p.g]), p.id]));
@@ -240,8 +263,10 @@ async function start() {
           status.textContent = 'Could not open shared history. Contact the app administrator or try again.';
           retryButton.hidden = false;
         });
-    } catch {
-      status.textContent = 'Could not load your facility. Contact the app administrator or try again.';
+    } catch (error) {
+      status.textContent = error?.code === 'permission-denied' ?
+        'Signed in, but access to your facility was denied. Ask Mark to check the facility document and permissions.' :
+        'Signed in, but could not load your facility. Check your connection and try again, or contact Mark.';
       retryButton.hidden = false;
     }
   });
