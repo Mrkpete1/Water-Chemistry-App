@@ -43,7 +43,7 @@ function facilitySetup(raw) {
 // email registered in Firebase Authentication. Access remains scoped by UID.
 function facilityLoginEmail(value) {
   const input = value.trim().replaceAll('’', "'");
-  if (/^[a-z0-9][a-z0-9'-]{0,59}$/i.test(input)) return input.toLowerCase() + '@' + loginDomain;
+  if (/^[a-z0-9][a-z0-9+'-]{0,59}$/i.test(input)) return input.toLowerCase() + '@' + loginDomain;
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input) && input.length <= 254) return input;
   return null;
 }
