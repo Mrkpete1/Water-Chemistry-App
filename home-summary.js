@@ -5,14 +5,14 @@ $('pool').closest('.card').after(homeSummary);
 function summaryCompletion(task){
  if(['daily-water','weekly-water'].includes(task.id))return chemistryLogCompletion(task.id);
  const dates=maintenanceRecords.filter(r=>r.poolId===cur()?.id&&r.task===task.id).map(r=>r.date);
- const source=task.id==='daily-water'?DAILY:task.id==='weekly-water'?WEEKLY:task.id==='weekly-shock'?HISTORY.filter(r=>r.mode==='Weekly / As-needed Shock'):[];
+ const source=task.id==='daily-water'?DAILY:task.id==='weekly-water'?WEEKLY:task.id==='weekly-shock'?HISTORY.filter(r=>['Weekly / As-needed Shock','Fresh Fill Shock'].includes(r.mode)):[];
  dates.push(...source.filter(r=>r.poolId===cur()?.id).map(r=>{if(!String(r.date).includes('T'))return String(r.date);const d=new Date(r.date);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}));
  return dates.filter(date=>validMaintenanceDate(date)).sort().at(-1)||null;
 }
 function homeMaintenanceItems(){
  const today=maintenanceToday(),due=[],attention=[],unrecorded=[];
  for(const task of maintenanceTasks()){
-  if(task.afterUse)continue; // No usage event is available to calculate an after-use due date.
+  if(task.afterUse||(task.id==='weekly-shock'&&typeof startupShockBlocksRoutine==='function'&&startupShockBlocksRoutine()))continue; // No usage event is available to calculate an after-use due date.
   const item={id:task.id,name:task.name,action:task.action};
   const last=latestMaintenance(task.id);
   if(task.id===BELT_CHECK_ID&&last?.beltResult&&last.beltResult!=='both'){

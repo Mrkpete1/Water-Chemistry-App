@@ -21,9 +21,10 @@ function formatDryVolume(flOz,approximate=true){
 function vol(oz,d){return formatDryVolume(oz/(2*d));}
 // For shock, retain the prior approximate 5 g/level teaspoon conversion only
 // where the exact product supports it. The optional label value takes precedence.
-function shockDryVolume(oz,gramsPerTsp=5){return formatDryVolume(oz*28.349523125/(6*gramsPerTsp));}
-function shockVolumeChoice(oz,gramsPerTsp=5,confirmed=false){
- return '<p><b>OR MEASURE: '+shockDryVolume(oz,gramsPerTsp)+' by volume</b></p><p class="muted">'+(confirmed?'Based on the entered product-label conversion of '+f(gramsPerTsp,3)+' g per level teaspoon.':'Volume estimate assumes 5 g per level teaspoon; measure only if the exact product matches this conversion.')+' Otherwise weigh or follow the product’s own measuring directions. Choose one method, not both.</p>';
+function shockDryVolume(oz,gramsPerTsp){return formatDryVolume(oz*28.349523125/(6*gramsPerTsp));}
+function shockVolumeChoice(oz,gramsPerTsp){
+ if(!Number.isFinite(gramsPerTsp)||gramsPerTsp<=0)return '';
+ return '<p><b>OR MEASURE: '+shockDryVolume(oz,gramsPerTsp)+' by volume</b></p><p class="muted">Uses the exact product’s entered conversion. Choose one method, not both.</p>';
 }
 function R(status,oz,product,density,msg){return{status,oz,product,density,msg}}
 // Ideal range specified by the app owner: identical for every pool/model.
