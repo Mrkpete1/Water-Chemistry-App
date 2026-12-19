@@ -55,16 +55,25 @@ function shockStartupBlock(){
 }
 // Same label-rate math and history record as the advanced screen, without duplicate test inputs.
 function simpleShockDose(g){return shockScale(16,10000,g);}
+function theoreticalChlorineIncrease(oz,availablePercent,g){return oz*28.349523125*1000*(availablePercent/100)/(g*3.785411784);}
+function shockDoseContext(dose,g){
+ return '<details><summary>What does this amount mean?</summary><p>This is the exact scaled label-rate amount, not a guarantee of 10 ppm chlorine or any measured sanitizer residual. For example, if this product contains 56% available chlorine, the calculated zero-demand increase is about '+f(theoreticalChlorineIncrease(dose,56,g),2)+' ppm as chlorine. Actual readings vary with water demand, bromide and test interference. Do not add more merely to reach this estimate; use the label and approved test method.</p></details>';
+}
+function showRoutineShockHold(message){
+ shockCalculated=null;shockRecorded=false;show('shock');
+ $('shockForm').innerHTML='<div class="card"><h3>Shock on hold</h3><p class="warning">'+esc(message)+'</p><button onclick="startGuideTask(\'daily\')">Open Daily Tests</button><button class="secondary" onclick="show(\'home\')">Return home</button></div>';
+}
 function openSimpleShock(fromGuide=false){
  if(startupShockBlocksRoutine())return shockStartupBlock();
  if(!cur()){show('home');return notify('Select a facility pool first.');}
+ const hold=routineShockHold();if(hold)return showRoutineShockHold(hold);
  shockMode='weekly';shockPool=cur().id;shockRecorded=false;simpleShockFromGuide=fromGuide;
  const g=cur().g,dose=simpleShockDose(g);
  const recent=DAILY.filter(r=>r.poolId===cur().id&&r.date===maintenanceToday()&&valid(r.pH,true)&&valid(r.bromine)).sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')))[0];
  const needsCorrection=guideLatestNeedsCorrection('daily')||guideLatestNeedsCorrection('weekly');
  shockCalculated=needsCorrection?null:{type:'dichlor',name:'Dichlor shock (confirmed label rate)',amount:16,gallons:10000,unit:'oz',wait:SHOCK_WAIT,reentry:'Follow label and facility re-entry requirements.',mode:'weekly',dose,doseUnit:'oz',poolId:cur().id,pool:cur().n,poolGallons:g,...(recent?{ph:recent.pH}:{})};
  show('shock');
- $('shockForm').innerHTML='<div class="card"><h3>'+esc(typeof residentialShockCaption==='function'&&cleaningEquipment().residential?residentialShockCaption():'Weekly shock')+' · '+esc(cur().n)+'</h3><p>Shock helps remove waste from the water. Do this after the last use of the day, when due.</p><h4>Recommended product: dichlor shock, where approved</h4><p>For a compatible product labeled <b>1 lb per 10,000 gallons</b>:</p><div class="dose">'+wt(dose)+' by weight</div><p><b>'+f(dose*28.349523125,1)+' g</b> · '+f(g)+' gallons</p>'+shockVolumeChoice(dose)+'<p class="muted">If your approved product’s label uses a different amount, use the product-specific calculator below. Dichlor adds stabilizer and is not appropriate where spa, therapy-pool or facility requirements prohibit it.</p>'+
+ $('shockForm').innerHTML='<div class="card"><h3>'+esc(typeof residentialShockCaption==='function'&&cleaningEquipment().residential?residentialShockCaption():'Weekly shock')+' · '+esc(cur().n)+'</h3><p>Shock helps remove waste from the water. Do this after the last use of the day, when due.</p><h4>Recommended product: dichlor shock, where approved</h4><p>For a compatible product labeled <b>1 lb per 10,000 gallons</b>:</p><div class="dose">'+wt(dose)+' by weight</div><p><b>'+f(dose*28.349523125,1)+' g</b> · '+f(g)+' gallons</p>'+shockVolumeChoice(dose)+shockDoseContext(dose,g)+'<p class="muted">If your approved product’s label uses a different amount, use the product-specific calculator below. Dichlor adds stabilizer and is not appropriate where spa, therapy-pool or facility requirements prohibit it.</p>'+
  (needsCorrection?'<p class="warning">Correct the outstanding water chemistry readings before adding shock.</p><button onclick="show(\'home\')">Return to maintenance</button>':'<ol><li>Finish your normal water tests and any corrections before shocking; do not add if bromine is high.</li><li>Make sure everyone is out of the pool. Measure the approved dose and add it following the product label with circulation as directed. Never add shock to the bromine feeder.</li><li>Keep the pool closed for the required wait. Do not immediately retest pH. Confirm reliable, acceptable sanitizer and pH readings before reopening.</li></ol>'+check('shockApplied','I have added this amount of approved dichlor, verified the label rate and followed the treatment instructions.','')+'<input id="shockInitials" type="hidden" value="'+esc(appStorage.getItem('guideInitials')||'Operator')+'"><button id="recordShock" onclick="recordShock()">Save shock'+(fromGuide?' &amp; finish maintenance':' treatment')+'</button>')+
  '<details><summary>Different product or label rate?</summary><p>Use the product-specific calculator for a different rate or an approved alternative when dichlor is not permitted.</p><button class="secondary" onclick="openShock(\'weekly\',true,'+fromGuide+')">Product-specific calculator</button></details><button class="secondary" onclick="show(\'home\')">Return to Home</button></div>';
 }
@@ -75,6 +84,7 @@ function openShock(mode='weekly',advanced=false,fromGuide=false){
   return shockStartupBlock();
  }
  if(mode==='weekly'&&!advanced)return openSimpleShock(fromGuide);
+ if(mode==='weekly'&&cur()){const hold=routineShockHold();if(hold)return showRoutineShockHold(hold);}
  simpleShockFromGuide=false;
  if(!cur()){show('home');return notify('Select a facility pool first.')}
  if(mode==='fresh'&&!freshBalanced())return notify('Complete Calcium, TA and pH before startup shock.');
@@ -140,7 +150,7 @@ function calculateShock(){
   if(cur()?.id!==shockPool)throw new Error('Pool selection changed. Reopen Shock to calculate for the selected pool.');
   if(shockMode==='fresh'&&!freshBalanced())throw new Error('Fresh-fill balance readings changed. Recheck Calcium, TA and pH.');
   if(startupShockBlocksRoutine())throw new Error('Startup shock is already recorded. Do not add another shock.');
-  if(shockMode!=='fresh'&&(guideLatestNeedsCorrection('daily')||guideLatestNeedsCorrection('weekly')))throw new Error('Correct and retest outstanding water chemistry readings before adding shock.');
+  if(shockMode!=='fresh'){const hold=routineShockHold();if(hold)throw new Error(hold);}
   const p=readShockSetup(),ph=shockMode==='fresh'?value('v3'):null;
   if(!['shockBalanced','shockCompatible','shockVacant'].every(id=>$(id).checked))throw new Error('Confirm water balance, product-label compatibility and an empty pool.');
   if(p.type==='mps'&&!$('shockBank').checked)throw new Error('MPS alone does not establish sanitizer. Establish the approved bromine system first.');
@@ -152,7 +162,7 @@ function calculateShock(){
    ' (' + f(p.bagWeight, 3) + ' ' + SHOCK_UNITS[p.bagWeightUnit] + ' per bag)' : '';
   const alternateWeight = '';
   shockCalculated={...p,dose,doseUnit,poolId:cur().id,pool:cur().n,poolGallons:cur().g,ph};
-  $('shockResult').innerHTML=`<hr><p class="muted">ADD NOW — ${p.type==='liquid'?'LIQUID VOLUME':'BY WEIGHT'}</p><div class="dose">${f(dose,3)} ${SHOCK_UNITS[doseUnit]}</div>${alternateWeight ? '<p>' + alternateWeight + '</p>' : ''}${doseUnit==='oz'?shockVolumeChoice(dose,p.gramsPerTsp):''}<p><b>${esc(p.name)}</b></p><p>Based on the configured rate (confirm against the label): ${f(p.amount,3)} ${p.unit === 'bag' && p.amount === 1 ? 'bag' : SHOCK_UNITS[p.unit]}${bagBasis} per ${f(p.gallons)} GAL × ${f(cur().g)} GAL. No TA cap or half-dose reduction is applied to shock.</p><p class="muted">${p.type==='liquid'?'Use a dedicated liquid measure.':'Use either the weight or supported volume method. Product label takes precedence.'}</p><div class="workflow">FOLLOW LABEL CIRCULATION &amp; WAIT TIME<br><small>Defer pH testing. Check sanitizer when the product label and test method permit.</small></div><p><b>Label timing:</b> ${esc(p.wait)}</p><p><b>Re-entry conditions:</b> ${esc(p.reentry)}</p><p class="warning">${esc(SHOCK_FOLLOWUP)} Do not add another chemical until the applicable instructions permit it.</p><label for="shockInitials">Initials</label><input id="shockInitials" maxlength="12">${check('shockApplied','I have actually added this amount to the selected pool.','')}<button id="recordShock" onclick="recordShock()">Save Shock Treatment in History</button><p>Record only an actual addition, not a planned or demonstration dose.</p>`;
+  $('shockResult').innerHTML=`<hr><p class="muted">ADD NOW — ${p.type==='liquid'?'LIQUID VOLUME':'BY WEIGHT'}</p><div class="dose">${doseUnit==='oz'?wt(dose)+' by weight':formatDryVolume(doseUnit==='ml'?dose/29.5735295625:dose,false)+' (liquid volume)'}</div>${doseUnit==='oz'?'<p><b>'+doseGrams(dose)+'</b></p>':doseUnit==='ml'?'<p>'+f(dose,3)+' mL</p>':''}${alternateWeight ? '<p>' + alternateWeight + '</p>' : ''}${doseUnit==='oz'?shockVolumeChoice(dose,p.gramsPerTsp):''}<p><b>${esc(p.name)}</b></p><p>Based on the configured rate (confirm against the label): ${f(p.amount,3)} ${p.unit === 'bag' && p.amount === 1 ? 'bag' : SHOCK_UNITS[p.unit]}${bagBasis} per ${f(p.gallons)} GAL × ${f(cur().g)} GAL. No TA cap or half-dose reduction is applied to shock.</p><p class="muted">${p.type==='liquid'?'Use a dedicated liquid measure.':'Use either the weight or supported volume method. Product label takes precedence.'}</p><div class="workflow">FOLLOW LABEL CIRCULATION &amp; WAIT TIME<br><small>Defer pH testing. Check sanitizer when the product label and test method permit.</small></div><p><b>Label timing:</b> ${esc(p.wait)}</p><p><b>Re-entry conditions:</b> ${esc(p.reentry)}</p><p class="warning">${esc(SHOCK_FOLLOWUP)} Do not add another chemical until the applicable instructions permit it.</p><label for="shockInitials">Initials</label><input id="shockInitials" maxlength="12">${check('shockApplied','I have actually added this amount to the selected pool.','')}<button id="recordShock" onclick="recordShock()">Save Shock Treatment in History</button><p>Record only an actual addition, not a planned or demonstration dose.</p>`;
  }catch(e){$('shockResult').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}
 }
 async function recordShock(){
@@ -180,6 +190,7 @@ async function recordShock(){
   return notify('Initial shock saved. Next: verify startup readings after the label wait.');
  }
  notify('Addition recorded. This does not authorize re-entry.');
+ if(typeof reminderOfferAfterShock==='function')reminderOfferAfterShock(s.poolId);
  if(simpleShockFromGuide){simpleShockFromGuide=false;guideResumeShock();}
 }
 const freshBeforeShock=fresh;

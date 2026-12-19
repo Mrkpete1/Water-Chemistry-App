@@ -14,7 +14,7 @@ function loadScript(url) {
     const script = document.createElement('script');
     script.src = url;
     script.onload = resolve;
-    script.onerror = () => reject(new Error('App files could not be loaded.'));
+    script.onerror = () => reject(Object.assign(new Error('App file could not be loaded.'), {appFile:url}));
     document.head.append(script);
   });
 }
@@ -392,7 +392,19 @@ async function startLocal() {
 function launch(fn) {
   choices.hidden = true;
   status.textContent = 'Loading…';
-  fn().catch(() => { status.textContent = 'Could not open the app. Check your connection or browser storage and reload.'; retryButton.hidden = false; retryButton.onclick = () => location.reload(); });
+  fn().catch(error => {
+    status.textContent = error?.appFile
+      ? 'Could not load ' + error.appFile + '. Check your connection or contact Mark to verify the app update.'
+      : 'Could not open the app. Check your connection or browser storage and reload.';
+    retryButton.hidden = false;
+    retryButton.onclick = () => location.reload();
+    if (fn === startLocal && !document.querySelector('#localStartupBack')) {
+      const back = document.createElement('button');
+      back.id = 'localStartupBack'; back.textContent = 'Back to access options'; back.className = 'secondary';
+      back.onclick = () => location.assign(modeURL(''));
+      panel.querySelector('.card').append(back);
+    }
+  });
 }
 document.querySelector('#chooseLocal').onclick = () => location.assign(modeURL('local'));
 document.querySelector('#chooseFacility').onclick = () => location.assign(modeURL('facility'));
