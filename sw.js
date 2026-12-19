@@ -1,14 +1,14 @@
 // GENERATED; publish with matching app files.
 const RELEASE = {
-  "version": "5.6.51",
+  "version": "5.6.54",
   "files": {
     "Taylor-Troubleshooting.pdf": "c4b84b1698c5ce122fe4c65b6b43df1c05e5712dabcedfa61647b40d95519cab",
-    "app.js": "b21c012aaf3994bc6c2107181c044f827dc9380a3f6e1dfaf6ef58e2c8a01c32",
+    "app.js": "2611bf138fd8c2e85897d1413bf0941da759e1137fa32aeaf1b937c6dac08a01",
     "belt-tracking.js": "1906e0f2d16fc83c048cd29c16694c4dec031e57ffa8e2267e0e14450617cb34",
     "care-sync.js": "e182c23c83cd482c140fcdafae2fe596420886ab906cfae2dd2bd0ecfb393014",
     "catalog-migration.js": "f4cc82849d0c9389636fbdb8908fcab9906074f92a4980cfb09a6e5fe64bb50d",
     "catalog-ui.js": "f10e5e3006128dfc9fcfe1b66f45c5828f6a5bf9f2080a4d625eb20aeb609982",
-    "chemistry.js": "f7e3ae75ac7016e55f8993519d8155c3624ed08d99f0a74f2a8060fd402650cf",
+    "chemistry.js": "5f695197d236a238c0dcfb2c84e27edf5c61cbb1dc9db70bf93d0edd715e27da",
     "cleaning-schedule.js": "6e4726c5f487f4a2025f6379c5d6166b5f2942727b4c9572d2d2bb7e7b8f32c0",
     "contact-buttons.js": "be9a432396bf5502303fe71c464e0b3fb4ee74699144558345c3c73d5c5f101c",
     "contact.js": "be9a432396bf5502303fe71c464e0b3fb4ee74699144558345c3c73d5c5f101c",
@@ -17,14 +17,14 @@ const RELEASE = {
     "customer-setup.js": "b69f2c7f648e3e669f6831598cb4c3eee07bb105ebdffa041a68747ddb53f75f",
     "ensure-all-templates.js": "c9201dc242e68020c1383b62d7514b58ad59e3b73b5f939d1d3f765650266b25",
     "equipment-profile.js": "a6551be96ec9e528f2760d2186b88377078565345834dd42692d9ae8a1d4fd76",
-    "facility-bootstrap.js": "0dd9779594480bd6cccee02166405d22d2821cf81f5b725f96def5599e914066",
+    "facility-bootstrap.js": "5db8e1bbd0a57790925d51624839bb716526ea52481a1a6655b9e0a107017179",
     "firebase-config.js": "81108590482d8c90e702461cdd8215b82c6378ca2b4272b5e4cbc0ebb5f76aed",
-    "guided.js": "c8763e59c59acc4f3adcf3ad37e924dc159692e0ef73931cccd178fd1f241965",
-    "home-summary.js": "00183887e8b60510a91c535e668267754a7f96a94717147cbd1c01cb0c60ca59",
+    "guided.js": "7fa8c73fd70bbfbc7f970bccf9aef8075b268fbdcef5a4e13c2ea9591ed0e3d4",
+    "home-summary.js": "4b8478da913dfdf701c6b1b2b303e3419bd930d14c2b6fdbab98794cb2195f7c",
     "icon.svg": "06e444c1d2a0ff0d7caa8dca515410297de76f35e5aeff968ae1e8d8965dabb1",
-    "index.html": "1f51c1361cf58eebc6804fcbc5fbf18be9d32df6d2c2e0bbc064ff541e6c9d56",
-    "maintenance-tracker.js": "27968ba2364d829b7528bf90f635b3a6cf7a36c8c3820e206910717811766eef",
-    "maintenance.js": "90e97d9705c356fd5daa3649b45a51aa4bff2306b5ad5482e0005d1022481c13",
+    "index.html": "eee30378538fe4ef062585ea17e549e60dda9d0cb12b189d975e7cbf7db017fa",
+    "maintenance-tracker.js": "435fa43dc6b1151af6ad37781e3bdc60244f4f4c3b452510caa82215b1b96bc3",
+    "maintenance.js": "0410e59c9927325f4508daa1f237cbac5873d7f66c73973a4fb010de9cef99ff",
     "manifest.json": "3de6c9a0f1f0fea494403b1eaceba380cab041f173f32d4f4b7952ad74c70dea",
     "manuals/manifest.json": "56cc998287d824f555599a0c149162fddf4152ff326620e1eea398604c34404e",
     "model-maintenance.js": "89bde450d1eba00d516b86dd025e1e03a35043afa4ea913ff646f1a100db9c84",
@@ -34,12 +34,13 @@ const RELEASE = {
     "preset-catalog.js": "e4ac4b7a269ad1599f671166b888655689ad1084c5cfcc176ca3d2cd67cdba07",
     "resource-validation.js": "8fed8b57b963a012800f78e694ad49ed94865d862ea1f58005cd62695fb07620",
     "shared-care-ui.js": "81cb242228d012b26f8de25c99718f0c6be524d1716f1a478d49987bedc640af",
-    "shock.js": "a4b74cdb7c5cc284f3eab95874e575b6f4dd43ee76323c29b004e5d010526bef",
+    "shock.js": "635301ce7fd0331ea5ccb9a87488a301b746f29683768f735594583231eae48b",
     "stainless-care.js": "a453d5a6e163037b2b5d94cbb086642cd02dda2f401175c3fae0984594a4eef7",
     "storage.js": "d43a6baa5fc48b020b4a37f1cb97c36d795459fef01662e0109396862aea2f8b",
     "template-auth.js": "ac005a93a7cfb2fdfc9ec04d7baae2f266f1506804b0cfcc6a3acb2b77201f9a",
-    "updates.js": "e63cd15c9589d499aa2c83fe79f3ef7692c0bcff8ca9b42e0015ce49c38c4e2e",
-    "surface-care-guide.js": "a0e9e1b951e1feddd89b17b6db67bc6a0b49558ed449a9b37ac6b01400c9a83f"
+    "updates.js": "e09eadc10d63287bb19872cadc87e80ba8e6ad6c43fb76a3d128ad9aba405033",
+    "surface-care-guide.js": "a0e9e1b951e1feddd89b17b6db67bc6a0b49558ed449a9b37ac6b01400c9a83f",
+    "beginner.js": "1ce3d1bde4b33eff3d8d075a711c21e823ac26291511a29dd82884957c28fc58"
   }
 };
 /* Included by prepare-release.py in sw.js; never register this file directly. */

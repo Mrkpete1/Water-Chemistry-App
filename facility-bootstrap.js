@@ -36,7 +36,7 @@ function facilitySetup(raw) {
     ids.add(pool.id);
     return { id: pool.id, n: pool.n.trim().toUpperCase(), g: pool.g, p: 1, facility: name };
   });
-  return { name, pools };
+  return { name, pools, residential: setup.residential===true };
 }
 
 // Keep the existing short facility usernames, but also accept the exact
@@ -46,6 +46,65 @@ function facilityLoginEmail(value) {
   if (/^[a-z0-9][a-z0-9+'-]{0,59}$/i.test(input)) return input.toLowerCase() + '@' + loginDomain;
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input) && input.length <= 254) return input;
   return null;
+}
+
+// Update the existing Auth identity, never create a replacement account or write passwords to storage.
+function installPasswordChange(auth, authSdk, accountUid) {
+  const button=document.querySelector('#facilityChangePassword');
+  const dialog=document.querySelector('#facilityPasswordDialog');
+  const form=document.querySelector('#facilityChangePasswordForm');
+  const message=document.querySelector('#facilityChangePasswordStatus');
+  const accountMessage=document.querySelector('#facilityAccountMessage');
+  const submit=document.querySelector('#facilitySavePassword');
+  const cancel=document.querySelector('#facilityCancelPassword');
+  const fields=[form.elements.currentPassword,form.elements.newPassword,form.elements.confirmPassword];
+  let busy=false;
+  const sameUser=()=>auth.currentUser?.uid===accountUid&&!!auth.currentUser?.email;
+  const clear=()=>{fields.forEach(input=>input.value='');message.textContent='';};
+  const setBusy=value=>{busy=value;window.facilityPasswordChanging=value;submit.disabled=value;cancel.disabled=value;fields.forEach(input=>input.disabled=value);};
+  button.hidden=!sameUser();
+  button.onclick=()=>{
+    if(!sameUser()||busy)return;
+    accountMessage.textContent='';clear();dialog.showModal();fields[0].focus();
+  };
+  cancel.onclick=()=>{if(!busy)dialog.close();};
+  dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
+  dialog.addEventListener('close',()=>{clear();});
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(busy)return;
+    if(!sameUser()){clear();message.textContent='Your session changed. Sign in again before changing your password.';return;}
+    const user=auth.currentUser;
+    const current=fields[0].value,next=fields[1].value,confirm=fields[2].value;
+    if(!current||next.length<8||next.length>4096){message.textContent='Enter your current password and a new password of at least 8 characters.';return;}
+    if(next!==confirm){message.textContent='The new passwords do not match.';return;}
+    if(next===current){message.textContent='Choose a password different from your current password.';return;}
+    setBusy(true);message.textContent='Verifying your current password…';
+    try {
+      const credential=authSdk.EmailAuthProvider.credential(user.email,current);
+      const result=await authSdk.reauthenticateWithCredential(user,credential);
+      if(!sameUser()||result.user.uid!==accountUid)throw Object.assign(new Error('Session changed'),{code:'auth/user-mismatch'});
+      message.textContent='Saving your new password…';
+      await authSdk.updatePassword(result.user,next);
+      clear();dialog.close();
+      accountMessage.textContent='Password updated. Use your new password the next time you sign in. Other users of this shared account will also need it.';
+    } catch(error) {
+      clear();
+      const messages={
+        'auth/invalid-credential':'Your current password could not be verified. Check it and try again.',
+        'auth/invalid-login-credentials':'Your current password could not be verified. Check it and try again.',
+        'auth/wrong-password':'Your current password could not be verified. Check it and try again.',
+        'auth/weak-password':'Choose a stronger password that meets the account policy.',
+        'auth/password-does-not-meet-requirements':'Choose a stronger password that meets the account policy.',
+        'auth/network-request-failed':'Connection interrupted. If you are unsure whether the change finished, try signing in with the new password before trying again.',
+        'auth/too-many-requests':'Too many attempts. Wait before trying again.',
+        'auth/requires-recent-login':'Sign in again and retry.',
+        'auth/user-mismatch':'Your session changed. Sign in again and retry.',
+        'auth/user-token-expired':'Your session expired. Sign in again and retry.'
+      };
+      message.textContent=messages[error.code]||'Password change could not be confirmed. Try signing in again or contact Mark.';
+    } finally {setBusy(false);}
+  };
 }
 
 async function start() {
@@ -111,6 +170,19 @@ async function start() {
     }
   };
 
+  document.querySelector('#facilityResetPassword').onclick = async () => {
+    const raw=form.elements.username.value.trim();
+    const email=facilityLoginEmail(raw);
+    if (!raw.includes('@') || !email) { formStatus.textContent='Enter the real full email address registered for your existing shared account. Contact Mark if you use a short username.';return; }
+    const resetButton=document.querySelector('#facilityResetPassword');
+    resetButton.disabled=true;
+    try {
+      await authSdk.sendPasswordResetEmail(auth,email);
+      formStatus.textContent='If this email is registered, a password setup/reset link will be sent. Check your inbox and spam folder. Your existing shared records stay with the same account.';
+    } catch(error) {
+      formStatus.textContent=error.code==='auth/network-request-failed'?'Check your connection and try again.':error.code==='auth/too-many-requests'?'Please wait before trying again.':'If this email is registered, look for a reset email or contact Mark for help.';
+    } finally {resetButton.disabled=false;}
+  };
   authSdk.onAuthStateChanged(auth, async user => {
     if (openingUid && user?.uid !== openingUid) {
       unsubscribe?.();
@@ -152,7 +224,7 @@ async function start() {
       const poolIds = Object.fromEntries(setup.pools.map(p => [JSON.stringify([p.n, p.g]), p.id]));
       const provisioned = new Map([
         ['standardPoolsV52', JSON.stringify(setup.pools)],
-        ['customerSetupV535', JSON.stringify({ facility: setup.name, pools: setup.pools, poolIds })],
+        ['customerSetupV535', JSON.stringify({ facility: setup.name, pools: setup.pools, poolIds, residential:setup.residential })],
         ['pools', '[]']
       ]);
       const care = new CareSync({storage:localStorage,prefix,
@@ -174,6 +246,7 @@ async function start() {
       const logs = dbSdk.collection(facility, 'logs');
       let saveInProgress = false;
       let confirmed = false;
+      let passwordChangeInstalled=false;
       let pending;
       window.facilityLogs = {
         async append(kind, record) {
@@ -255,6 +328,7 @@ async function start() {
           document.querySelector('#facilityBannerName').textContent = setup.name;
           panel.hidden = true;
           document.body.classList.add('facility-open');
+          if(!passwordChangeInstalled){installPasswordChange(auth,authSdk,user.uid);passwordChangeInstalled=true;}
         }, () => {
           confirmed = false;
           document.body.classList.remove('facility-open');

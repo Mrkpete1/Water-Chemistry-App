@@ -5,7 +5,7 @@
   const base = new URL('./', location.href);
   const INTERVAL = 5 * 60 * 1000;
   const REMIND = 30 * 60 * 1000;
-  const controls = 'input:not([type="hidden"]):not([type="button"]):not([type="submit"]),textarea,select';
+  const controls = 'input:not([type="password"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),textarea,select';
   const baseline = new WeakMap();
   const dirty = new Set();
   let pendingSaves = 0, registration, offered, checking, applying = false, laterUntil = 0;
@@ -36,7 +36,7 @@
   }, true);
   function hasUnsaved() {
     for (const el of dirty) if (!el.isConnected || state(el) === baseline.get(el)) dirty.delete(el);
-    return dirty.size > 0 || pendingSaves > 0 || !!window.facilityCare?.busy;
+    return dirty.size > 0 || pendingSaves > 0 || !!window.facilityCare?.busy || !!window.facilityPasswordChanging;
   }
   function elements(root) {
     return typeof root === 'string' ? [...document.querySelectorAll(root)] : [...(root?.querySelectorAll(controls) || [])];
