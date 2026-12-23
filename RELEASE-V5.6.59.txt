@@ -1,0 +1,32 @@
+Mark's Pool Care 5.6.59 — RISE Training Videos
+Cumulative incremental update for 5.6.57 or 5.6.58.
+
+1. Extract this ZIP.
+2. Upload the included files to the GitHub Pages root of your existing
+   Water-Chemistry-App repository. Replace included root files and merge
+   videos/ with the existing directory. Do not delete other repository files,
+   manuals, test videos, Firebase configuration, or assets.
+3. Commit the update together and wait for GitHub Pages to deploy.
+4. In the app, use Check for Updates and Update Now if prompted.
+   Select RISE > More pool care tools > RISE Training Videos.
+   Choose Operation & Setup > Badu jet and massage hose.
+5. Play and seek through the video on an iPad and laptop, and also confirm
+   all previous training videos still play. Internet is required.
+
+Includes the previous seven videos plus the new eighth video. Each uses
+H.264/AAC MP4, 720p/30 fps, fast-start. Media stays outside the service
+worker cache to support browser streaming and HTTP range requests.
+Existing customer records and Firebase configuration are unchanged.
+Existing manuals, Taylor-Troubleshooting.pdf and manuals/manifest.json
+must remain in the repository.
+
+Review the new video against the current installed RISE and applicable
+manual before sharing with customers. Source footage supplied by Mark;
+new captions, graphics and existing training music, no original audio.
+BADU Stream II manual: verify cover integrity, reduce flow clockwise,
+increase counterclockwise, close air regulator for massage if equipped.
+The exact RISE manual and hose coupling locking direction were not
+independently confirmed; the footage is used to demonstrate attachment.
+No live deployment or iPad hardware test was performed.
+
+Contextual Watch animation buttons appear in applicable guided-maintenance steps and checklist tasks, plus the belt check, surface-care, cleaning schedule, stainless-care and fresh-fill instruction screens. Opening the video preserves the current step. Monthly GFCI and drain/refill videos are available on cleaning schedule and in the library; no new reminders or intervals are added.
