@@ -12,7 +12,7 @@ function summaryCompletion(task){
 function homeMaintenanceItems(){
  const today=maintenanceToday(),due=[],attention=[],unrecorded=[];
  for(const task of maintenanceTasks()){
-  if(task.afterUse||(task.id==='weekly-shock'&&typeof startupShockBlocksRoutine==='function'&&startupShockBlocksRoutine()))continue; // No usage event is available to calculate an after-use due date.
+  if(task.afterUse||(task.id==='weekly-shock'&&(latestDailyWater()?.bromine>BROMINE_HIGH||(typeof startupShockBlocksRoutine==='function'&&startupShockBlocksRoutine()))))continue; // No usage event is available to calculate an after-use due date.
   const item={id:task.id,name:task.name,action:task.action};
   const last=latestMaintenance(task.id);
   if(task.id===BELT_CHECK_ID&&last?.beltResult&&last.beltResult!=='both'){
@@ -28,6 +28,12 @@ function homeMaintenanceItems(){
     }else{const scheduled=task.id==='daily-water'?testDays.includes(day):day===weekly;if(scheduled&&completed!==today)due.push({...item,reason:'Scheduled today · residential profile'});}
     continue;
    }
+  }
+  if(!cleaningEquipment().residential&&typeof regularWeeklyTask==='function'&&regularWeeklyTask(task)){
+   const date=regularTaskDueDate(task,completed,today);
+   if(date<today)attention.push({...item,reason:'Overdue since '+date+'. Last recorded '+completed+'.'});
+   else if(date===today)due.push({...item,reason:completed?'Scheduled weekly maintenance today.':'No completion recorded — establish first reading or review.'});
+   continue;
   }
   if(!completed){unrecorded.push({...item,reason:'No completion recorded. Review the checklist to establish the next due date.'});continue;}
   const date=addMaintenanceInterval(completed,task.days||0,task.months||0);

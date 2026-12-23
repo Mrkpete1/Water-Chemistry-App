@@ -30,7 +30,7 @@
  const previousShow=show;
  show=function(id){if(id==='riseTrainingVideos'&&!isRise())return;if(id!=='riseTrainingVideos')stop();previousShow(id);};
  const previousHome=renderHomeMaintenanceSummary;
- renderHomeMaintenanceSummary=function(){previousHome();if(!isRise())return;const b=document.createElement('button');b.type='button';b.className='secondary';b.id='riseTrainingEntry';b.textContent='▶ RISE Training Videos';b.onclick=()=>show('riseTrainingVideos');( $('poolCareTools') || homeSummary ).appendChild(b);};
+ renderHomeMaintenanceSummary=function(){previousHome();if(!isRise())return;homeSummary.insertAdjacentHTML('beforeend',filterReplacementHomeCard());const b=document.createElement('button');b.type='button';b.className='secondary';b.id='riseTrainingEntry';b.textContent='▶ RISE Training Videos';b.onclick=()=>show('riseTrainingVideos');( $('poolCareTools') || homeSummary ).appendChild(b);};
  renderHomeMaintenanceSummary();
 })();
 

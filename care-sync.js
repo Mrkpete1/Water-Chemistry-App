@@ -13,7 +13,7 @@ export function validateCare(kind,row){
  if(HISTORY.has(kind)){
   if(typeof row.id!=='string'||!row.id||row.id.length>200||typeof row.pool!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!Number.isFinite(Date.parse(row.recorded)))throw Error('A care history record is invalid.');
   if(kind==='maintenance'&&(!['task','label','initials','note'].every(k=>typeof row[k]==='string')||(row.beltResult!==undefined&&!['both','one','unclear'].includes(row.beltResult))))throw Error('A maintenance record is invalid.');
-  if(kind==='pressure'&&(![row.baseline,row.current,row.threshold].every(Number.isFinite)||row.baseline<0||row.current<0||row.baseline>100||row.current>100||row.threshold<1||row.threshold>50))throw Error('A pressure record is invalid.');
+  if(kind==='pressure'&&(![row.baseline,row.current,row.threshold].every(Number.isFinite)||row.baseline<0||row.current<0||row.baseline>100||row.current>100||row.threshold<1||row.threshold>50||(row.originalPressure!=null&&(!Number.isFinite(row.originalPressure)||row.originalPressure<0||row.originalPressure>100))||(row.cartridgeEvent!==undefined&&!['reading','cleaned','replaced'].includes(row.cartridgeEvent))))throw Error('A pressure record is invalid.');
  }else if(kind==='checklist'){
   if(row.weeklyDay!==undefined&&(!Number.isInteger(row.weeklyDay)||row.weeklyDay<0||row.weeklyDay>6))throw Error('Invalid weekly maintenance day.');
   if(row.residential!==undefined&&typeof row.residential!=='boolean')throw Error('Invalid maintenance profile.');
