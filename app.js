@@ -13,7 +13,7 @@ function replaceFacilityHistory(records) {
 const notify=msg=>{$('notice').textContent=msg;setTimeout(()=>$('notice').textContent='',5000)};
 function save(){appStorage.setItem('sid',sid)}
 $('pool').onchange=e=>{sid=e.target.value;save();render()};
-function show(id){const target=$(id);if(!target||target.tagName!=='SECTION')return;document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('hidden',s.id!==id));page=id;if(id==='logs')renderLog(logType);if(id==='history')renderHistory();if(id==='manage')render();if(id==='ref')$('calciumReference').textContent=calciumReferenceText();scrollTo(0,0)}
+function show(id){const target=$(id);if(!target||target.tagName!=='SECTION')return;document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('hidden',s.id!==id));page=id;if(id==='logs')renderLog(logType);if(id==='history')renderHistory();if(id==='manage')render();if(id==='ref')renderIdealRanges();scrollTo(0,0)}
 const TEST_VIDEOS={1:{title:'Calcium Hardness',src:'videos/Calcium.mp4'},2:{title:'Total Alkalinity',src:'videos/Alkalinity.mp4'},3:{title:'pH',src:'videos/PH.mp4'},4:{title:'Bromine',src:'videos/Bromine.mp4'}};
 function openVideo(i){$('videoTitle').textContent=TEST_VIDEOS[i].title;$('helpVideo').src=TEST_VIDEOS[i].src;$('videoModal').classList.remove('hidden')}
 function closeVideo(e){if(e&&e.target!==$('videoModal'))return;$('helpVideo').pause();$('helpVideo').removeAttribute('src');$('helpVideo').load();$('videoModal').classList.add('hidden')}

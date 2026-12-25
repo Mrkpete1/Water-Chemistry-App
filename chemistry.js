@@ -45,7 +45,12 @@ function R(status,oz,product,density,msg){return{status,oz,product,density,msg}}
 const CALCIUM_TARGET=Object.freeze({min:200,max:300});
 function calciumTarget(){return CALCIUM_TARGET}
 function calciumRange(){const t=calciumTarget();return `Ideal range ${t.min}–${t.max} ppm`}
-function calciumReferenceText(){return cur()?`${cur().n}: ${calciumRange()}`:`${calciumRange()} for all pools.`}
+function renderIdealRanges(){
+ const p=cur(),t=calciumTarget();
+ const title=document.getElementById('idealRangesTitle'),calcium=document.getElementById('calciumReference');
+ if(title)title.textContent=p?.n?`${p.n} Ideal Ranges`:'Ideal Ranges';
+ if(calcium)calcium.textContent=`${t.min}–${t.max} ppm`;
+}
 function ca(v,g){const t=calciumTarget();if(v>t.max)return R("HIGH",null,"None",0,`${calciumRange()}. Do not add calcium increaser. Review source water and the pool manual before correcting high hardness; retest.`);if(v>=t.min)return R("IN RANGE",null,"None",0,`${calciumRange()}. No calcium increaser needed. Continue.`);return R("LOW",((t.min-v)/10)*1.2*(g/10000)*16,"Calcium Chloride 77%",den.ca,`${calciumRange()}. Raise toward ${t.min} ppm with circulation running, then RETEST calcium.`)}
 function ta(v,g){if(v<80)return R("LOW",((90-v)/10)*1.4*(g/10000)*16,"Sodium Bicarbonate",den.bi,"Raise toward 90 ppm. Add in portions, circulate 30–60 min, then RETEST.");if(v>120)return R("HIGH",.5*((v-110)/10)*2.15*(g/10000)*16,"Sodium Bisulfate (Dry Acid, 93.2%)",den.acid,"This is HALF the calculated correction. Retest before calculating another dose.");return R("IN RANGE",null,"None",0,"No adjustment. Continue.")}
 function ph(v,g,d){if(v>=7.2&&v<=7.8)return R("IN RANGE",null,"None",0,"No adjustment. Continue.");let low=v<7.2;if(!Number.isInteger(d)||d<1||d>5)return R(low?"LOW":"HIGH",null,low?"Soda Ash (100%)":"Dry Acid (93.2%)",low?den.soda:den.acid,`Run Taylor ${low?"BASE-demand (R-0006)":"ACID-demand (R-0005)"} test and enter 1–5 drops.`);return R(low?"LOW":"HIGH",.5*(low?soda[d]:acid[d])*(g/1000),low?"Soda Ash (100%)":"Dry Acid (93.2%)",low?den.soda:den.acid,"ADD NOW is half the Taylor-calculated dose. Retest pH before another dose.")}
